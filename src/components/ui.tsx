@@ -8,11 +8,11 @@ export function Container({ className = "", wide = false, ...props }: ComponentP
 
 type Variant = "primary" | "secondary" | "ghost";
 
-/** Primary: the one yellow action per screen. Secondary: raised surface. Ghost: hairline only. */
+/** Primary: the one blue action per screen. Secondary: raised surface. Ghost: hairline only. */
 export function buttonClass(variant: Variant = "primary", className = "") {
   const styles = {
-    primary: "bg-accent text-accent-fg hover:bg-[#ffdb66]",
-    secondary: "border border-border-strong bg-surface-solid text-fg hover:bg-[#1c1d21]",
+    primary: "bg-accent text-accent-fg hover:bg-accent-hover",
+    secondary: "border border-border-strong bg-surface-solid text-fg hover:bg-surface-hover",
     ghost: "border border-border-strong text-fg hover:bg-surface-2",
   }[variant];
   return `tap inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-5 text-base font-medium ${styles} ${className}`;

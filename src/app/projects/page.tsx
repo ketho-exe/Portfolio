@@ -12,11 +12,11 @@ export const metadata: Metadata = pageMetadata("/projects/", {
 
 export default function ProjectsPage() {
   return (
-    <Container className="pt-16 pb-24 sm:pt-[72px]">
-      <div className="flex flex-wrap items-end justify-between gap-10">
+    <Container className="pt-10 pb-24 max-[359px]:pt-8 sm:pt-[72px]">
+      <div className="flex flex-wrap items-end justify-between gap-6 sm:gap-10">
         <div className="min-w-0 flex-[999_1_560px]">
           <Eyebrow>Work · {projects.length} projects</Eyebrow>
-          <h1 className="mt-4 font-serif text-display-1 leading-[0.9] tracking-[-0.02em]">
+          <h1 className="mt-4 font-display text-display-2 leading-[0.9] tracking-[-0.02em] sm:text-display-1">
             Things I&apos;ve built
           </h1>
           <p className="mt-6 max-w-[580px] text-lg leading-normal text-soft">

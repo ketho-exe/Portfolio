@@ -88,7 +88,7 @@ export default async function ArticlePage({ params }: PageProps<"/writing/[slug]
             <li aria-hidden="true">/</li>
             <li>
               <Link href="/writing/" className="text-soft underline underline-offset-4">
-                Writing
+                Blog
               </Link>
             </li>
             <li aria-hidden="true">/</li>

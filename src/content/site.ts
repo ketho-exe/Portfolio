@@ -35,7 +35,8 @@ export const site: SiteConfig = {
 export const nav = [
   { href: "/projects/", label: "Work" },
   { href: "/playground/", label: "Playground" },
-  { href: "/writing/", label: "Writing" },
+  // Labelled Blog; the URL stays /writing/ so existing links, canonicals and the sitemap keep working.
+  { href: "/writing/", label: "Blog" },
   { href: "/about/", label: "About" },
   { href: "/contact/", label: "Contact" },
 ] as const;

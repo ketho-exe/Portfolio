@@ -4,7 +4,7 @@ import Link from "next/link";
 import { pageMetadata } from "@/app/shared-metadata";
 import { HeroRunCard } from "@/components/hero-run-card";
 import { Icon } from "@/components/icons";
-import { ButtonLink, Eyebrow } from "@/components/ui";
+import { ButtonAnchor, ButtonLink, Eyebrow } from "@/components/ui";
 import { approach } from "@/content/approach";
 import { byline, getProject } from "@/content/projects";
 import { site } from "@/content/site";
@@ -39,101 +39,97 @@ export default async function Home() {
   return (
     <>
       <JsonLd data={homeGraph()} />
-      {/* Hero: text beside a real run of the invoice workflow */}
-      <section
-        aria-labelledby="hero-title"
-        className="mx-auto grid max-w-[1200px] items-center gap-x-14 gap-y-12 px-4 pt-12 pb-24 sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,640px)] lg:pb-32"
-      >
-        <div className="min-w-0">
-          {/* The name and profession lead the one h1, so they're the page's main heading text. */}
-          <h1 id="hero-title">
-            <span className="pop block text-base font-medium text-soft">
-              {site.name}, software developer<span className="sr-only">:</span>
-            </span>{" "}
-            <span
-              style={d(1)}
-              className="pop mt-4 block font-serif text-display-2 leading-[0.98] tracking-[-0.01em] text-balance lg:text-[clamp(56px,5.6vw,84px)]"
-            >
-              Quietly taking <em className="hl hl-draw not-italic">hours</em> out of the working week
-            </span>
-          </h1>
-          <p style={d(2)} className="pop mt-6 max-w-[560px] text-lg leading-relaxed text-soft">
-            I build business applications, workflow automation and integrations. Since 2024 I&apos;ve done that for
-            an accounting firm and a multi-business group.
-          </p>
-          <div style={d(3)} className="pop mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/projects/">
-              See the work
-              <Icon name="arrowRight" size={16} strokeWidth={1.5} />
-            </ButtonLink>
-            <ButtonLink href="/playground/" prefetch={false} variant="secondary">
-              Run a workflow
-            </ButtonLink>
+      {/* Hero: text beside a real run of the invoice workflow, over a faint grid and glow */}
+      <div className="relative isolate">
+        <div aria-hidden="true" className="hero-backdrop" />
+        <section
+          aria-labelledby="hero-title"
+          className="mx-auto grid max-w-[1200px] items-center gap-x-14 gap-y-10 px-4 pt-10 pb-10 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:pb-12"
+        >
+          <div className="min-w-0">
+            {/* The name and profession lead the one h1, so they're the page's main heading text. */}
+            <h1 id="hero-title">
+              <span className="pop block font-mono text-sm text-soft">
+                {site.name} · Software developer<span className="sr-only">:</span>
+              </span>{" "}
+              <span
+                style={d(1)}
+                className="pop mt-5 block font-display text-[clamp(42px,5.5vw,76px)] leading-[0.98] tracking-[-0.045em]"
+              >
+                Software that{" "}<br className="hidden sm:inline" />cuts <em className="not-italic text-accent">busywork.</em>
+              </span>
+            </h1>
+            <p style={d(2)} className="pop mt-6 max-w-[540px] text-lg leading-relaxed text-soft">
+              I build internal web apps, automate repetitive work and connect the tools teams already use.
+            </p>
+            <div style={d(3)} className="pop mt-8 flex flex-wrap gap-3">
+              <ButtonAnchor href="#work">
+                Explore my work
+                <Icon name="arrowRight" size={16} strokeWidth={1.5} />
+              </ButtonAnchor>
+              <ButtonLink href="/playground/" prefetch={false} variant="secondary">
+                Try the playground
+              </ButtonLink>
+            </div>
           </div>
-        </div>
-        <div style={d(4)} className="pop min-w-0">
-          <HeroRunCard run={run} />
-          {/* From the demo to the explanation and the work it's modelled on. */}
-          <ul aria-label="About this run" className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-            <li>
-              <Link href={`/writing/${article.slug}/`} className={textLink}>
-                How the invoice fields are extracted
-              </Link>
-            </li>
-            <li>
-              <Link href="/projects/document-intake-pipeline/" className={textLink}>
-                The document intake work it recreates
-              </Link>
-            </li>
-          </ul>
-        </div>
-      </section>
+          <div style={d(4)} className="pop min-w-0">
+            <HeroRunCard run={run} />
+            {/* From the demo to the explanation and the work it's modelled on. */}
+            <ul aria-label="About this run" className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+              <li>
+                <Link href={`/writing/${article.slug}/`} className={textLink}>
+                  How the invoice fields are extracted
+                </Link>
+              </li>
+              <li>
+                <Link href="/projects/document-intake-pipeline/" className={textLink}>
+                  The document intake work it recreates
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
 
-      {/* Highlights */}
+      {/* Highlights: the billing result first */}
       <section
         aria-labelledby="highlights-title"
-        className="mx-auto grid max-w-[1200px] gap-4 px-4 pb-32 sm:px-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+        className="mx-auto grid max-w-[1200px] gap-4 px-4 pb-14 sm:px-6 lg:pb-20"
       >
         <h2 id="highlights-title" className="sr-only">
           Highlights
         </h2>
         {billing.result && (
-          <figure className="panel m-0 flex flex-col justify-between gap-12 rounded-card p-6 sm:p-8">
-            <p className="text-sm text-muted">Weekly billing run · time per run</p>
-            <div>
-              <p className="font-serif text-display-5 leading-none text-muted">
-                <span className="sr-only">Before: </span>
-                <s className="decoration-1">{billing.result.before}</s>
-              </p>
-              <p className="mt-3 font-serif text-display-2 leading-none">
-                <span className="sr-only">After: </span>
-                <span className="hl">{billing.result.after}</span>
-              </p>
-            </div>
-            <figcaption className="text-sm leading-relaxed text-muted">
-              At an accounting firm, as its sole automation developer · {billing.technologies.join(", ")}
+          <figure className="m-0 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-border py-6 sm:py-8">
+            <p className="font-display text-display-3 leading-none text-accent">
+              <span className="sr-only">After: </span>
+              {billing.result.after}
+            </p>
+            <figcaption className="text-sm leading-relaxed text-soft">
+              <strong className="block text-base text-fg">Weekly billing run</strong>
+              <span>Before automation: {billing.result.before.toLowerCase()} per run at an accounting firm.</span>
             </figcaption>
           </figure>
         )}
-        <dl className="panel m-0 flex flex-col rounded-card">
+        <dl className="panel m-0 grid rounded-card sm:grid-cols-3">
           {readouts.map((r) => (
-            <div key={r.value} className="flex flex-1 flex-col justify-center border-t border-border px-6 py-6 first:border-t-0 sm:px-8">
+            <div key={r.value} className="flex flex-1 flex-col justify-center border-t border-border px-5 py-4 first:border-t-0 sm:border-t-0 sm:border-l sm:first:border-l-0">
               <dt className="order-2 mt-2 text-base leading-snug text-soft">
                 {r.label}
                 <span className="block font-mono text-xs text-muted">{r.context}</span>
               </dt>
-              <dd className="order-1 font-serif text-display-5 leading-none tabular-nums">{r.value}</dd>
+              <dd className="order-1 font-display text-display-5 leading-none tabular-nums">{r.value}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      {/* Selected work */}
-      <section aria-labelledby="work-title" className="mx-auto max-w-[1200px] px-4 pb-32 sm:px-6">
+      {/* Selected work: the hero's "Explore my work" jumps here (scroll-padding clears the sticky header). */}
+      <section id="work" aria-labelledby="work-title" className="mx-auto max-w-[1200px] px-4 pb-28 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div>
             <Eyebrow>Selected work</Eyebrow>
-            <h2 id="work-title" className="mt-3 font-serif text-display-3 leading-none">
+            <h2 id="work-title" className="mt-3 font-display text-display-3 leading-none">
               Shipped for real businesses
             </h2>
           </div>
@@ -143,38 +139,76 @@ export default async function Home() {
           </Link>
         </div>
 
-        <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-4">
+        <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-4">
+          {workCards.map((slug) => {
+            const p = getProject(slug)!;
+            return (
+              <Link key={slug} href={`/projects/${slug}/`} className="panel lift flex flex-col gap-2 rounded-card p-5">
+                <span className="font-mono text-xs text-muted">{byline(p)}</span>
+                <span className="text-lg font-semibold tracking-[-0.01em]">{p.name}</span>
+                <span className="text-sm leading-relaxed text-soft">{p.summary}</span>
+                <span className="mt-auto pt-2 font-mono text-xs text-muted">{p.technologies.slice(0, 4).join(" · ")}</span>
+              </Link>
+            );
+          })}
           <Link
             href={`/projects/${billing.slug}/`}
-            className="panel lift col-span-full flex flex-wrap items-end justify-between gap-8 rounded-card p-6 sm:p-8"
+            className="panel lift col-span-full flex flex-wrap items-end justify-between gap-6 rounded-card p-6"
           >
             <span className="min-w-0 flex-[999_1_520px]">
               <span className="block font-mono text-xs text-muted">
                 Cover story · Automation · {billing.periodShort ?? billing.period}
               </span>
-              <span className="mt-3 block font-serif text-display-4 leading-[1.02]">{billing.headline}</span>
-              <span className="mt-4 block max-w-[620px] text-lg leading-relaxed text-soft">
+              <span className="mt-3 block font-display text-display-5 leading-[1.05]">{billing.headline}</span>
+              <span className="mt-3 block max-w-[620px] text-base leading-relaxed text-soft">
                 The weekly invoice run at an accounting firm, prepared from CSV. As its sole automation developer, I
                 automated it end to end.
               </span>
             </span>
-            <span className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-control border border-border-strong px-5 font-medium">
+            <span className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control border border-border-strong px-4 font-medium">
               Read the case study
               <Icon name="chevronRight" size={16} strokeWidth={1.5} />
             </span>
           </Link>
-          {workCards.map((slug) => {
-            const p = getProject(slug)!;
-            return (
-              <Link key={slug} href={`/projects/${slug}/`} className="panel lift flex min-h-56 flex-col gap-3 rounded-card p-6">
-                <span className="font-mono text-xs text-muted">{byline(p)}</span>
-                <span className="text-xl font-medium">{p.name}</span>
-                <span className="text-base leading-relaxed text-soft">{p.summary}</span>
-                <span className="mt-auto pt-2 font-mono text-xs text-muted">{p.technologies.slice(0, 4).join(" · ")}</span>
-              </Link>
-            );
-          })}
         </div>
+      </section>
+
+      {/* Blog (URL stays /writing/) */}
+      <section aria-labelledby="blog-title" className="mx-auto max-w-[1200px] px-4 pb-32 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div>
+            <Eyebrow>Blog</Eyebrow>
+            <h2 id="blog-title" className="mt-3 font-display text-display-3 leading-none">
+              How the workflows work
+            </h2>
+          </div>
+          <Link href="/writing/" className="inline-flex min-h-11 items-center gap-2 text-soft hover:text-fg">
+            All blog posts
+            <Icon name="chevronRight" size={16} strokeWidth={1.5} />
+          </Link>
+        </div>
+        <ul className="mt-8 grid gap-4">
+          {articles.map((a) => (
+            <li key={a.slug}>
+              <Link
+                href={`/writing/${a.slug}/`}
+                className="panel lift flex flex-wrap items-end justify-between gap-6 rounded-card p-6 sm:p-8"
+              >
+                <span className="min-w-0 flex-[999_1_520px]">
+                  <span className="block font-mono text-xs text-muted">
+                    {a.topics.slice(0, 3).join(" · ")} · {readingMinutes(a)} min read
+                  </span>
+                  <span className="mt-3 block font-serif text-display-5 leading-[1.05]">{a.title}</span>
+                  <span className="mt-3 block max-w-[680px] text-base leading-relaxed text-soft">{a.description}</span>
+                </span>
+                <span className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-control border border-border-strong px-5 font-medium">
+                  Read the article
+                  <Icon name="chevronRight" size={16} strokeWidth={1.5} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Approach */}
@@ -224,44 +258,6 @@ export default async function Home() {
             ))}
           </ul>
         </div>
-      </section>
-
-      {/* Writing */}
-      <section aria-labelledby="writing-title" className="mx-auto max-w-[1200px] px-4 pb-32 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-          <div>
-            <Eyebrow>Writing</Eyebrow>
-            <h2 id="writing-title" className="mt-3 font-serif text-display-3 leading-none">
-              How the workflows work
-            </h2>
-          </div>
-          <Link href="/writing/" className="inline-flex min-h-11 items-center gap-2 text-soft hover:text-fg">
-            All writing
-            <Icon name="chevronRight" size={16} strokeWidth={1.5} />
-          </Link>
-        </div>
-        <ul className="mt-8 grid gap-4">
-          {articles.map((a) => (
-            <li key={a.slug}>
-              <Link
-                href={`/writing/${a.slug}/`}
-                className="panel lift flex flex-wrap items-end justify-between gap-6 rounded-card p-6 sm:p-8"
-              >
-                <span className="min-w-0 flex-[999_1_520px]">
-                  <span className="block font-mono text-xs text-muted">
-                    {a.topics.slice(0, 3).join(" · ")} · {readingMinutes(a)} min read
-                  </span>
-                  <span className="mt-3 block font-serif text-display-5 leading-[1.05]">{a.title}</span>
-                  <span className="mt-3 block max-w-[680px] text-base leading-relaxed text-soft">{a.description}</span>
-                </span>
-                <span className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-control border border-border-strong px-5 font-medium">
-                  Read the article
-                  <Icon name="chevronRight" size={16} strokeWidth={1.5} />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
       </section>
 
       {/* Call to action */}

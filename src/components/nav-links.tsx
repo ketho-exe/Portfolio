@@ -14,6 +14,8 @@ export function NavLinks() {
     <ul className="flex items-center gap-1 text-base">
       {nav.map(({ href, label }) => {
         const active = isActive(pathname, href);
+        // Contact stands out as the header's one clear call to action.
+        const contact = href === "/contact/";
         return (
           <li key={href}>
             <Link
@@ -22,7 +24,11 @@ export function NavLinks() {
               prefetch={href === "/playground/" ? false : undefined}
               aria-current={active ? "page" : undefined}
               className={`inline-flex min-h-10 items-center rounded-control px-3 transition-colors lg:px-4 ${
-                active ? "bg-white/8 text-fg shadow-[inset_0_0_0_1px_var(--border)]" : "text-soft hover:bg-surface-2 hover:text-fg"
+                contact
+                  ? `ml-1 border border-accent-line font-medium text-accent hover:bg-accent-wash ${active ? "bg-accent-wash" : ""}`
+                  : active
+                    ? "bg-white/8 text-fg shadow-[inset_0_0_0_1px_var(--border)]"
+                    : "text-soft hover:bg-surface-2 hover:text-fg"
               }`}
             >
               {label}
@@ -34,7 +40,7 @@ export function NavLinks() {
   );
 }
 
-// Six tabs don't fit at 320px, so Writing stays out of the tab bar; phones reach it from the home page
+// Six tabs don't fit at 320px, so Blog stays out of the tab bar; phones reach it from the home page
 // and the footer.
 const tabIcons: Partial<Record<(typeof nav)[number]["label"], IconName>> = {
   Work: "work",

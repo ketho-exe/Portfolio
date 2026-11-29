@@ -10,6 +10,8 @@ export type HeroRun = {
   fileName: string;
   steps: { id: string; label: string; status: "success" | "skipped"; simulated: boolean }[];
   fields: { label: string; value: string; confidence: number }[];
+  /** ISO currency code the engine extracted, e.g. "GBP". */
+  currency: string;
   /** Index into `fields` of the figure the card marks (the total). */
   keyField: number;
   status: string;
@@ -62,6 +64,7 @@ export async function heroRun(): Promise<HeroRun> {
       const value = kind === "money" ? formatMoney(Number(v), currency) : kind === "date" ? formatDate(String(v)) : String(v);
       return { label, value, confidence: Number(confidence[key]) };
     }),
+    currency,
     keyField: FIELDS.findIndex(([key]) => key === "total"),
     status: String(result.output.status),
   };

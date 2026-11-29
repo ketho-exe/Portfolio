@@ -1,30 +1,35 @@
 @import "tailwindcss";
 
 /*
- * One dark theme: a back office after hours. Graphite surfaces, off-white type, and highlighter
- * yellow kept for the primary action and the one fact that matters in a section (.hl).
+ * One dark theme: Midnight Studio. Navy surfaces, near-white type and electric blue for the primary
+ * action, links that matter and the one fact in a section (.hl). Supersedes D-036's yellow and serif.
  * Text colours are tuned for contrast on --bg and on .panel surfaces.
  */
 :root {
-  --bg: #0b0c0e;
+  --bg: #0a101d;
   /* Sticky chrome only (header, tab bar, contact menu): content scrolls under it. */
-  --surface: rgb(22 23 26 / 0.8);
+  --surface: rgb(16 27 49 / 0.8);
   /* Raised surface for cards and panels. */
-  --surface-solid: #141518;
-  --surface-2: rgb(255 255 255 / 0.05);
-  --border: rgb(255 255 255 / 0.08);
-  --border-strong: rgb(255 255 255 / 0.16);
+  --surface-solid: #101b31;
+  /* Hover step for raised surfaces. */
+  --surface-hover: #16243f;
+  --surface-2: rgb(149 187 255 / 0.06);
+  --border: #2b3955;
+  --border-strong: #3b4c6e;
   /* Three text roles: primary, secondary, muted. */
-  --fg: #f1f0ec;
-  --soft: #c3c2bc;
-  --muted: #8f8e89;
-  --accent: #ffd23f;
-  --accent-fg: #111214;
-  --accent-soft: rgb(255 210 63 / 0.12);
+  --fg: #f1f5ff;
+  --soft: #a9b8d3;
+  --muted: #8494b2;
+  --accent: #95bbff;
+  --accent-hover: #b4cfff;
+  --accent-fg: #101b34;
+  /* Deep blue fill: the SK badge and the contact trigger. */
+  --accent-deep: #1b3264;
+  --accent-soft: rgb(149 187 255 / 0.12);
   /* Accent alphas: wash (hover/panel fill), hairline (dividers), line (borders that mark the accent). */
-  --accent-wash: rgb(255 210 63 / 0.08);
-  --accent-hairline: rgb(255 210 63 / 0.25);
-  --accent-line: rgb(255 210 63 / 0.45);
+  --accent-wash: rgb(149 187 255 / 0.08);
+  --accent-hairline: rgb(149 187 255 / 0.25);
+  --accent-line: rgb(149 187 255 / 0.45);
   --ok: #5cc285;
   --ok-soft: rgb(92 194 133 / 0.12);
   --ok-solid: #122619;
@@ -44,6 +49,7 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-solid: var(--surface-solid);
+  --color-surface-hover: var(--surface-hover);
   --color-surface-2: var(--surface-2);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
@@ -51,7 +57,9 @@
   --color-soft: var(--soft);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-fg: var(--accent-fg);
+  --color-accent-deep: var(--accent-deep);
   --color-accent-soft: var(--accent-soft);
   --color-accent-wash: var(--accent-wash);
   --color-accent-hairline: var(--accent-hairline);
@@ -65,15 +73,17 @@
   --color-code: var(--code);
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  --font-serif: var(--font-instrument), Georgia, serif;
+  /* Display face for headlines. `font-serif` is kept as an alias so every page picks up the new face. */
+  --font-display: var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
 
-  /* Serif display scale, largest first. Pages set their own leading. */
-  --text-display-1: clamp(56px, 8.2vw, 128px);
-  --text-display-2: clamp(48px, 6.4vw, 96px);
-  --text-display-3: clamp(40px, 4.8vw, 68px);
-  --text-display-4: clamp(34px, 4vw, 56px);
-  --text-display-5: clamp(28px, 2.8vw, 40px);
-  --text-display-6: clamp(24px, 2.2vw, 32px);
+  /* Display scale, largest first. Pages set their own leading. */
+  --text-display-1: clamp(52px, 7vw, 104px);
+  --text-display-2: clamp(44px, 5.6vw, 84px);
+  --text-display-3: clamp(34px, 4vw, 56px);
+  --text-display-4: clamp(30px, 3.4vw, 46px);
+  --text-display-5: clamp(24px, 2.4vw, 34px);
+  --text-display-6: clamp(22px, 2vw, 28px);
   --text-display-1--line-height: 0.94;
   --text-display-2--line-height: 0.98;
   --text-display-3--line-height: 1;
@@ -119,9 +129,13 @@ body {
   outline-offset: 3px;
 }
 
-/* Serif display type: Instrument Serif ships one weight. */
-.font-serif {
-  font-weight: 400;
+/* Display type: bold and tightly tracked. In a layer so tracking-* utilities can still adjust it. */
+@layer components {
+  .font-display,
+  .font-serif {
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
 }
 
 /* ── Surfaces ─────────────────────────────────────────────────────────── */
@@ -147,9 +161,42 @@ body {
 
 /* Squared grid behind case-study process figures, like ledger paper. */
 .blueprint {
-  background-image: linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-image: linear-gradient(rgb(149 187 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(149 187 255 / 0.05) 1px, transparent 1px);
   background-size: 32px 32px;
+}
+
+/* Home hero backdrop: a faint square grid fading out from a blue glow. Decorative only. */
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.hero-backdrop::before,
+.hero-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.hero-backdrop::before {
+  background-image: linear-gradient(rgb(149 187 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(149 187 255 / 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 65% 40%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 75% 70% at 65% 40%, #000 20%, transparent 75%);
+}
+.hero-backdrop::after {
+  background: radial-gradient(ellipse 45% 50% at 72% 42%, rgb(80 130 255 / 0.18), transparent 70%);
+}
+
+/* The hero's invoice panel: navy with a crisper, bluer border and a soft glow. */
+.invoice-panel {
+  background: var(--surface-solid);
+  border: 1px solid rgb(149 187 255 / 0.32);
+  box-shadow: 0 24px 80px -32px rgb(80 130 255 / 0.45);
 }
 
 /* 404 departure board. */
@@ -178,11 +225,11 @@ body {
     border-color 0.15s var(--ease);
 }
 .lift:hover {
-  background-color: #18191d;
+  background-color: var(--surface-hover);
   border-color: var(--border-strong);
 }
 
-/* Highlighter: the one fact that matters in a section. Drawn once on the home hero (.hl-draw). */
+/* Highlighter for the main fact in a section. */
 .hl {
   position: relative;
   isolation: isolate;
@@ -197,7 +244,7 @@ body {
   bottom: 0.1em;
   height: 0.38em;
   border-radius: 2px;
-  background: rgb(255 210 63 / 0.4);
+  background: rgb(149 187 255 / 0.32);
   transform-origin: left;
 }
 
@@ -205,28 +252,10 @@ body {
 
 @keyframes rise {
   from {
-    opacity: 0;
     transform: translateY(8px);
   }
   to {
-    opacity: 1;
     transform: none;
-  }
-}
-@keyframes draw {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-@keyframes tick {
-  from {
-    opacity: 0.3;
-  }
-  to {
-    opacity: 1;
   }
 }
 @keyframes flip {
@@ -245,29 +274,21 @@ body {
   }
 }
 
-/* The one entrance: the home hero fades and rises with a small stagger (--d). */
+/* Keep the hero fully legible while its elements move into place. */
 .pop {
   animation: rise 0.5s var(--ease) both;
   animation-delay: calc(var(--d, 0) * 60ms);
 }
-/* Hero run card: steps tick in order, then the extracted fields appear and the total is marked. Plays once. */
-.run-step {
-  animation: tick 0.2s var(--ease) both;
-  animation-delay: calc(500ms + var(--i, 0) * 100ms);
-}
 .run-field {
   animation: rise 0.3s var(--ease) both;
-  animation-delay: calc(1100ms + var(--i, 0) * 50ms);
-}
-.hl-draw::after {
-  animation: draw 0.5s 1.6s var(--ease) both;
+  animation-delay: calc(360ms + var(--i, 0) * 35ms);
 }
 
 .flap {
   display: inline-block;
   padding: 2px 8px;
   border-radius: 4px;
-  background: #1d1f24;
+  background: var(--surface-hover);
   box-shadow:
     inset 0 -1px 0 rgb(0 0 0 / 0.6),
     inset 0 1px 0 rgb(255 255 255 / 0.05);
@@ -296,31 +317,84 @@ body {
 
 /* The Motion switch turns the entrance animations off (the visitor's choice is stored).
    The reading progress stays: it follows the visitor's own scrolling. */
-[data-motion="off"] :is(.pop, .run-step, .run-field, .flap),
-[data-motion="off"] .hl-draw::after {
+[data-motion="off"] :is(.pop, .run-field, .flap) {
   animation: none !important;
 }
 
 /* ── Contact button ───────────────────────────────────────────────────── */
 
-/* The menu fades and rises a few pixels above the button. Open state comes from React ("open"), never :hover. */
-.fab-menu {
+/*
+ * Three round links fan out on a quarter arc (radius 96px) around the trigger's centre: Email above,
+ * LinkedIn upper-left, GitHub left. Each item sets --x/--y. Open state comes from React ("open"), never :hover.
+ */
+.fab-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
   opacity: 0;
-  transform: translateY(4px);
-  pointer-events: none;
-  /* Hidden once faded out, so closed links can't be seen, tapped or read out. */
+  transform: scale(0.5);
+  /* Hidden once folded away, so closed links can't be seen, tapped or read out. */
   visibility: hidden;
   transition:
     opacity 0.15s var(--ease),
-    transform 0.2s var(--ease),
-    visibility 0s linear 0.2s;
+    transform 0.25s var(--ease),
+    visibility 0s linear 0.25s;
 }
-.fab.open .fab-menu {
+.fab.open .fab-item {
   opacity: 1;
-  transform: none;
-  pointer-events: auto;
+  transform: translate(var(--x), var(--y));
   visibility: visible;
-  transition-delay: 0s;
+  --stagger: calc(var(--i, 0) * 40ms);
+  transition-delay: var(--stagger), var(--stagger), 0s;
+}
+/* Transparent quarter disc under the arc, so the pointer can cross from the trigger to a link. */
+.fab-bridge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 168px;
+  height: 168px;
+  border-top-left-radius: 100%;
+  pointer-events: none;
+}
+.fab.open .fab-bridge {
+  pointer-events: auto;
+}
+.fab.open .fab-bridge::after {
+  content: "";
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  width: 96px;
+  height: 96px;
+  border-top: 1px dashed var(--accent-line);
+  border-left: 1px dashed var(--accent-line);
+  border-top-left-radius: 100%;
+  pointer-events: none;
+}
+/* Name tag, shown on hover or keyboard focus, placed outward from the arc so it never covers a neighbour. */
+.fab-label {
+  position: absolute;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s var(--ease);
+}
+.fab-label[data-side="top"] {
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.fab-label[data-side="left"] {
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.fab-item a:is(:hover, :focus-visible) .fab-label {
+  opacity: 1;
 }
 
 /* ── React Flow (playground graph) ────────────────────────────────────── */
@@ -334,7 +408,7 @@ body {
   --xy-handle-background-color: var(--muted);
   --xy-handle-border-color: var(--bg);
   --xy-controls-button-background-color: var(--surface-solid);
-  --xy-controls-button-background-color-hover: #24252b;
+  --xy-controls-button-background-color-hover: var(--surface-hover);
   --xy-controls-button-color: var(--fg);
   --xy-controls-button-color-hover: var(--fg);
   --xy-controls-button-border-color: var(--border);
@@ -382,9 +456,9 @@ body {
 
 @media (prefers-contrast: more) {
   :root {
-    --muted: #c3c2bc;
-    --soft: #e4e3de;
-    --border: rgb(255 255 255 / 0.6);
+    --muted: #c2cde2;
+    --soft: #e2e9f7;
+    --border: rgb(241 245 255 / 0.6);
   }
   .chrome {
     background: var(--surface-solid);

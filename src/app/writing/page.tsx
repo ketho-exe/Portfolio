@@ -7,7 +7,7 @@ import { site } from "@/content/site";
 import { articles, readingMinutes } from "@/content/writing";
 
 export const metadata: Metadata = pageMetadata("/writing/", {
-  title: "Writing",
+  title: "Blog",
   description: `Technical notes by ${site.name}, software developer, on workflow automation, document extraction and human review, grounded in the code behind this site's playground.`,
 });
 
@@ -15,7 +15,7 @@ export default function WritingPage() {
   return (
     <Container className="pt-16 pb-24">
       <Eyebrow>Technical notes by {site.name}</Eyebrow>
-      <h1 className="mt-4 font-serif text-display-1 leading-[0.9] tracking-[-0.02em]">Writing</h1>
+      <h1 className="mt-4 font-serif text-display-1 leading-[0.9] ">Blog</h1>
       <p className="mt-6 max-w-[620px] text-lg leading-normal text-soft">
         Technical notes on workflow automation and document processing. Each one explains code you can run in the{" "}
         <Link href="/playground/" prefetch={false} className="text-fg underline decoration-muted underline-offset-4 hover:decoration-fg">

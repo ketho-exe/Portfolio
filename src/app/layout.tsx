@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import { ContactButton } from "@/components/contact-button";
 import { SiteFooter, SiteHeader, TabBar } from "@/components/site-chrome";
 import { site } from "@/content/site";
@@ -9,7 +9,7 @@ import "./globals.css";
 
 // Self-hosted at build time by next/font, so no request goes to Google (and the CSP holds).
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const instrument = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400" });
+const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0c0e",
+  themeColor: "#0a101d",
   colorScheme: "dark",
 };
 
@@ -36,13 +36,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en-GB"
       suppressHydrationWarning
-      className={`${inter.variable} ${instrument.variable} ${jetbrains.variable} h-full`}
+      className={`${inter.variable} ${bricolage.variable} ${jetbrains.variable} h-full`}
     >
       <head>
         {process.env.NODE_ENV === "production" && <meta httpEquiv="Content-Security-Policy" content={csp} />}
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
       </head>
       <body className="relative flex min-h-full flex-col overflow-x-clip">
+        {/* Target of the footer's "Back to top": an in-flow element at the document start. The sticky header
+            can't be the target, because scrolling to a stuck element barely moves the page. Focusable (not
+            tabbable) so the next Tab after it lands on the skip link. */}
+        <div id="top" tabIndex={-1} className="outline-none" />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-chip focus:bg-accent focus:px-4 focus:py-3 focus:font-medium focus:text-accent-fg"

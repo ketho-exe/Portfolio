@@ -10,13 +10,13 @@ const initials = site.name
 
 export function SiteHeader() {
   return (
-    <header id="top" className="sticky top-0 z-20 px-4 pt-3 sm:px-6">
+    <header className="sticky top-0 z-20 px-4 pt-3 sm:px-6">
       <div className="chrome relative mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 rounded-card pr-2 pl-3">
         {/* Accessible name "Szymon Klejny, home" contains the visible name (WCAG 2.5.3). */}
         <Link href="/" className="flex min-w-0 items-center gap-3">
           <span
             aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-control border border-border-strong font-serif text-xl text-fg"
+            className="flex size-10 shrink-0 items-center justify-center rounded-control border border-accent-hairline bg-accent-deep font-display text-base text-fg"
           >
             {initials}
           </span>

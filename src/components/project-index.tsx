@@ -21,7 +21,7 @@ export function ProjectIndex({ projects, featured }: { projects: Project[]; feat
 
   return (
     <>
-      <div className="mt-14 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 sm:mt-14">
         <div role="group" aria-label="Filter projects" className="panel inline-flex flex-wrap gap-1 rounded-control p-1">
           {filters.map(([id, label, count]) => (
             <button

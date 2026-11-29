@@ -54,8 +54,8 @@ test("main navigation reaches every section", async ({ page, isMobile }) => {
   for (const [label, path, heading] of [
     ["Work", "/projects/", /built/i],
     ["Playground", "/playground/", /automation playground/i],
-    // Six tabs don't fit at 320px, so phones reach Writing from the home page (tested below).
-    ...(isMobile ? [] : ([["Writing", "/writing/", /^Writing$/]] as const)),
+    // Six tabs don't fit at 320px, so phones reach the Blog from the home page (tested below).
+    ...(isMobile ? [] : ([["Blog", "/writing/", /^Blog$/]] as const)),
     ["About", "/about/", /./],
     ["Contact", "/contact/", /./],
   ] as const) {
@@ -147,14 +147,66 @@ test("articles are BlogPostings by the shared Person, without an article-specifi
   }
 });
 
-test("Writing is reachable from the home page and the footer, including at 320px", async ({ page }) => {
+test("the Blog is reachable from the home page and the footer, including at 320px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
-  await page.getByRole("link", { name: /^All writing/ }).click();
+  await expect(page.getByRole("region", { name: "How the workflows work" }).getByText("Blog", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: /^All blog posts/ }).click();
+  // The label is Blog; the URL and canonical stay /writing/.
   await expect(page).toHaveURL("/writing/");
-  await expect(page.locator("h1")).toHaveText("Writing");
+  await expect(page.locator("h1")).toHaveText("Blog");
+  await expect(page).toHaveTitle(/^Blog · Szymon Klejny$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${PRODUCTION_ORIGIN}/writing/`);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Writing", exact: true })).toBeVisible();
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Blog", exact: true })).toBeVisible();
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Writing", exact: true })).toHaveCount(0);
+});
+
+test("an article's breadcrumb leads back to the Blog", async ({ page }) => {
+  await page.goto(articleRoutes[0]);
+  const crumb = page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Blog", exact: true });
+  await expect(crumb).toHaveAttribute("href", "/writing/");
+  await crumb.click();
+  await expect(page).toHaveURL("/writing/");
+});
+
+// The footer link used to target the sticky header, which only moved the page ~92px.
+for (const route of ["/", "/about/", articleRoutes[0]]) {
+  test(`Back to top on ${route} returns to scroll position 0 by mouse and keyboard`, async ({ page }) => {
+    await page.goto(route);
+    const target = await page.evaluate(() => {
+      const el = document.getElementById("top")!;
+      return { position: getComputedStyle(el).position, inHeader: !!el.closest("header") };
+    });
+    expect(target).toEqual({ position: "static", inHeader: false });
+    const link = page.getByRole("contentinfo").getByRole("link", { name: /Back to top/ });
+    await expect(link).toHaveAttribute("href", "#top");
+    for (const via of ["mouse", "keyboard"] as const) {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+      if (via === "mouse") {
+        await link.click();
+      } else {
+        await link.focus();
+        await page.keyboard.press("Enter");
+      }
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    }
+  });
+}
+
+test("after Back to top, the skip link still moves focus to the main content", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard journey");
+  await page.goto("/about/");
+  const back = page.getByRole("contentinfo").getByRole("link", { name: /Back to top/ });
+  await back.focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#main$/);
 });
 
 test("the article is readable at 320px and its links are crawlable without JavaScript", async ({ browser, baseURL }) => {
@@ -283,6 +335,85 @@ test("the contact button opens email, LinkedIn and GitHub links", async ({ page,
   const links = page.getByRole("list", { name: "Contact links" });
   await expect(links.getByRole("link", { name: "Email" })).toHaveAttribute("href", /^mailto:/);
   await expect(links.getByRole("link", { name: /GitHub/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  await expect(button).toBeFocused();
+});
+
+type Box = { x: number; y: number; width: number; height: number };
+const centre = (b: Box) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+const overlaps = (a: Box, b: Box) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+test("the contact links fan out on a quarter arc: Email above, LinkedIn upper-left, GitHub left", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the button is desktop-only");
+  // Reduced motion: the arc must still open, just without the fan-out transition.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/about/");
+  const button = page.getByRole("button", { name: "Contact me" });
+  const links = page.locator("#contact-links a");
+  await expect(links).toHaveCount(3);
+
+  // Closed: inert and hidden, so the links can't be tabbed to or clicked.
+  await expect(page.locator("#contact-links")).toHaveAttribute("inert", "");
+  for (let i = 0; i < 3; i++) await expect(links.nth(i)).toBeHidden();
+
+  await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  const list = page.getByRole("list", { name: "Contact links" });
+  const [email, linkedin, github] = [/^Email/, /^LinkedIn/, /^GitHub/].map((name) => list.getByRole("link", { name }));
+  for (const l of [email, linkedin, github]) await expect(l).toBeVisible();
+
+  const trigger = (await button.boundingBox())!;
+  const boxes = await Promise.all([email, linkedin, github].map(async (l) => (await l.boundingBox())!));
+  const c = centre(trigger);
+  const [e, li, gh] = boxes.map(centre);
+
+  expect(Math.abs(e.x - c.x)).toBeLessThan(2);
+  expect(e.y).toBeLessThan(c.y - 60);
+  expect(Math.abs(gh.y - c.y)).toBeLessThan(2);
+  expect(gh.x).toBeLessThan(c.x - 60);
+  expect(li.x).toBeLessThan(c.x - 40);
+  expect(li.y).toBeLessThan(c.y - 40);
+  expect(li.x).toBeGreaterThan(gh.x + 10);
+  expect(li.y).toBeGreaterThan(e.y + 10);
+  // Same radius: on an arc centred on the trigger.
+  for (const p of [e, li, gh]) expect(Math.abs(Math.hypot(p.x - c.x, p.y - c.y) - 96)).toBeLessThan(3);
+  // No two links overlap each other or the trigger, and all fit the viewport.
+  const all = [trigger, ...boxes];
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) expect(overlaps(all[i], all[j])).toBe(false);
+  const vp = page.viewportSize()!;
+  for (const b of boxes) expect(b.x >= 0 && b.y >= 0 && b.x + b.width <= vp.width && b.y + b.height <= vp.height).toBe(true);
+
+  // Hovering a link shows its name tag, outward from the arc, clear of the other links and the trigger.
+  for (const [i, l] of [email, linkedin, github].entries()) {
+    await l.hover();
+    const tag = l.locator(".fab-label");
+    await expect(tag).toHaveCSS("opacity", "1");
+    const t = (await tag.boundingBox())!;
+    for (const [j, b] of all.entries()) if (j !== i + 1) expect(overlaps(t, b)).toBe(false);
+  }
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+});
+
+test("the contact arc keeps keyboard order and Escape returns focus; closed links aren't reachable", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard journey");
+  await page.goto("/about/");
+  const button = page.getByRole("button", { name: "Contact me" });
+  const list = page.getByRole("list", { name: "Contact links" });
+
+  await button.focus();
+  await page.keyboard.press("Tab");
+  await expect(list.getByRole("link")).toHaveCount(0);
+  expect(await page.evaluate(() => !!document.activeElement?.closest("#contact-links"))).toBe(false);
+
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  for (const name of [/^Email/, /^LinkedIn/, /^GitHub/]) {
+    await page.keyboard.press("Tab");
+    await expect(list.getByRole("link", { name })).toBeFocused();
+  }
   await page.keyboard.press("Escape");
   await expect(button).toHaveAttribute("aria-expanded", "false");
   await expect(button).toBeFocused();

@@ -7,6 +7,7 @@ describe("home hero run card", () => {
     expect(run.workflow).toBe("Invoice extraction");
     expect(run.fileName).toBe("brightline-inv-20431.pdf");
     expect(run.status).toBe("Ready for approval");
+    expect(run.currency).toBe("GBP");
     expect(run.fields.map((f) => [f.label, f.value])).toEqual([
       ["Supplier", "Brightline Office Supplies Ltd"],
       ["Invoice no.", "INV-20431"],
