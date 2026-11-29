@@ -38,8 +38,9 @@ export function MotionSwitch() {
       onClick={toggle}
       className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-control px-2 text-sm text-soft hover:text-fg"
     >
-      {/* Visually hidden on very narrow screens so the site name fits; still the switch's accessible name. */}
-      <span className="max-[374px]:sr-only">Motion</span>
+      {/* Visually hidden on very narrow screens so the site name fits, and from 768px to 1023px so the
+          header nav fits; still the switch's accessible name. */}
+      <span className="max-[374px]:sr-only md:max-lg:sr-only">Motion</span>
       <span
         aria-hidden="true"
         className={`relative h-6 w-10 rounded-full transition-colors duration-150 ${on ? "bg-soft" : "bg-border-strong"}`}

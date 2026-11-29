@@ -21,7 +21,7 @@ export function NavLinks() {
               // The playground bundle (React Flow, Zod) is large; don't prefetch it from every page.
               prefetch={href === "/playground/" ? false : undefined}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex min-h-10 items-center rounded-control px-4 transition-colors ${
+              className={`inline-flex min-h-10 items-center rounded-control px-3 transition-colors lg:px-4 ${
                 active ? "bg-white/8 text-fg shadow-[inset_0_0_0_1px_var(--border)]" : "text-soft hover:bg-surface-2 hover:text-fg"
               }`}
             >
@@ -34,13 +34,20 @@ export function NavLinks() {
   );
 }
 
+// Six tabs don't fit at 320px, so Writing stays out of the tab bar; phones reach it from the home page
+// and the footer.
+const tabIcons: Partial<Record<(typeof nav)[number]["label"], IconName>> = {
+  Work: "work",
+  Playground: "play",
+  About: "about",
+  Contact: "contact",
+};
 const tabs: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "Home", icon: "home" },
-  ...nav.map(({ href, label }) => ({
-    href,
-    label,
-    icon: ({ Work: "work", Playground: "play", About: "about", Contact: "contact" } as const)[label],
-  })),
+  ...nav.flatMap(({ href, label }) => {
+    const icon = tabIcons[label];
+    return icon ? [{ href, label, icon }] : [];
+  }),
 ];
 
 /** Phone navigation (below 768px): a floating tab bar. */

@@ -35,6 +35,7 @@ export const site: SiteConfig = {
 export const nav = [
   { href: "/projects/", label: "Work" },
   { href: "/playground/", label: "Playground" },
+  { href: "/writing/", label: "Writing" },
   { href: "/about/", label: "About" },
   { href: "/contact/", label: "Contact" },
 ] as const;

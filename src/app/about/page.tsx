@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/app/shared-metadata";
+import { profilePage } from "@/app/structured-data";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { JsonLd } from "@/components/json-ld";
 import { RolePoints } from "@/components/role-points";
 import { buttonClass, Container, Eyebrow, SectionHeading } from "@/components/ui";
 import { approach } from "@/content/approach";
@@ -10,9 +12,18 @@ import { site } from "@/content/site";
 import { skillGroups } from "@/content/skills";
 
 export const metadata: Metadata = pageMetadata("/about/", {
-  title: "About",
-  description: "Background, experience, skills and approach to building and automating software.",
+  title: `About ${site.name}, software developer`,
+  absolute: true,
+  description: `${site.name} is a software developer and automation specialist building business apps, workflow automation and integrations. Experience, skills and case studies.`,
 });
+
+// Case studies that back up the bio, in the order a reader would want them.
+const proof = [
+  ["/projects/billing-run-automation/", "Weekly billing run automation", "Automating a recurring billing run from CSV invoice files"],
+  ["/projects/facilities-management-app/", "Facilities management app", "Next.js, TypeScript and Supabase, replacing spreadsheets and paper"],
+  ["/projects/document-intake-pipeline/", "OCR document intake pipeline", "Naming, routing and storing scanned documents automatically"],
+  ["/projects/automation-playground/", "Automation Playground", "A typed workflow engine you can run in the browser"],
+] as const;
 
 // "English (fluent)" → "English · fluent"
 const spoken = languages.map((l) => l.replace(/ \((.+)\)$/, " · $1"));
@@ -20,16 +31,21 @@ const spoken = languages.map((l) => l.replace(/ \((.+)\)$/, " · $1"));
 export default function AboutPage() {
   return (
     <Container wide className="pt-16 pb-24">
+      <JsonLd data={profilePage()} />
       <div className="flex flex-wrap items-start gap-x-16 gap-y-10">
         <div className="min-w-0 flex-[999_1_600px]">
           <Eyebrow>About</Eyebrow>
           <h1 className="mt-4 font-serif text-display-2 leading-[0.98] text-balance">
-            Practical software, built to be understood and maintained
+            I&apos;m {site.name}, a software developer
           </h1>
+          <p className="mt-5 max-w-[640px] font-serif text-display-6 leading-tight text-fg">
+            Practical software, built to be understood and maintained.
+          </p>
           <div className="mt-8 max-w-[640px] space-y-4 text-lg leading-relaxed text-soft">
             <p>
-              I&apos;m a software developer with experience building business applications, automating workflows and
-              integrating different software systems.
+              I build business applications, automate workflows and integrate different software systems. Since 2024
+              I&apos;ve done that at an accounting firm, as its sole automation developer, and as a low-code and
+              software developer at UPL Group.
             </p>
             <p>
               My experience spans low-code development, web technologies, databases, APIs and AI-assisted software
@@ -41,6 +57,31 @@ export default function AboutPage() {
               that solves real-world problems.
             </p>
           </div>
+          <nav aria-labelledby="proof-title" className="mt-10 max-w-[640px]">
+            <h2 id="proof-title" className="text-sm font-medium text-muted">
+              The work behind this
+            </h2>
+            <ul className="mt-3 border-t border-border">
+              {proof.map(([href, label, body]) => (
+                <li key={href} className="border-b border-border">
+                  <Link href={href} className="group flex min-h-14 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
+                    <span className="font-medium underline decoration-muted underline-offset-4 group-hover:decoration-fg">{label}</span>
+                    <span className="text-sm text-soft">{body}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm text-soft">
+              Or read{" "}
+              <Link
+                href="/writing/"
+                className="inline-flex min-h-6 items-center text-fg underline decoration-muted underline-offset-4 hover:decoration-fg"
+              >
+                technical notes on how the playground&apos;s workflows work
+              </Link>
+              .
+            </p>
+          </nav>
         </div>
         <aside aria-label="At a glance" className="flex min-w-0 flex-[1_1_340px] flex-col gap-4">
           <dl className="panel rounded-card px-5 py-2">

@@ -3,17 +3,45 @@ import { site } from "@/content/site";
 
 /**
  * Open Graph fields every page shares. A page's `openGraph` replaces the layout's (Next merges metadata
- * shallowly), so `pageMetadata` spreads these back in. og:title/description fall back to the page's own.
+ * shallowly), so `pageMetadata` spreads these back in.
  */
 export const baseOpenGraph = { type: "website", siteName: site.name, locale: "en_GB" } as const;
+
+/** The home page's <title>; also the layout default. */
+export const homeTitle = `${site.name} · ${site.role}`;
 
 /** app/opengraph-image.png. The file convention only fills it in where no page sets `openGraph`. */
 const shareImage = { url: "/opengraph-image.png", type: "image/png", width: 1200, height: 630, alt: `${site.name}, ${site.role}` };
 
+type PageMeta = {
+  /** Page title; the layout template appends " · {name}" unless `absolute`. Omit for the home title. */
+  title?: string;
+  absolute?: boolean;
+  description?: string;
+  /** Articles get og:type "article" with the author's About page. */
+  article?: { published?: string; updated?: string };
+};
+
 /**
- * Page metadata with a self-referencing canonical URL and og:url, resolved against `metadataBase`.
- * `path` ends with "/" to match `trailingSlash: true`.
+ * Page metadata with a self-referencing canonical URL, og:url and matching og:title/description,
+ * resolved against `metadataBase`. `path` ends with "/" to match `trailingSlash: true`.
  */
-export function pageMetadata(path: `/${string}`, meta: Pick<Metadata, "title" | "description"> = {}): Metadata {
-  return { ...meta, alternates: { canonical: path }, openGraph: { ...baseOpenGraph, url: path, images: [shareImage] } };
+export function pageMetadata(path: `/${string}`, meta: PageMeta = {}): Metadata {
+  const { title, absolute, description = site.description, article } = meta;
+  const fullTitle = !title ? homeTitle : absolute ? title : `${title} · ${site.name}`;
+  const og = { ...baseOpenGraph, url: path, title: fullTitle, description, images: [shareImage] };
+  return {
+    ...(title && { title: absolute ? { absolute: title } : title }),
+    description,
+    alternates: { canonical: path },
+    openGraph: article
+      ? {
+          ...og,
+          type: "article",
+          authors: [`${site.url ?? ""}/about/`],
+          ...(article.published && { publishedTime: article.published }),
+          ...((article.updated ?? article.published) && { modifiedTime: article.updated ?? article.published }),
+        }
+      : og,
+  };
 }

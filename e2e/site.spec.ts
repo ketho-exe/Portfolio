@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { routes } from "./routes";
+import { expect, test, type Page } from "@playwright/test";
+import { articleRoutes, routes } from "./routes";
 
 const PRODUCTION_ORIGIN = "https://www.sklejny.dev";
 
@@ -28,7 +28,7 @@ test.describe("every page", () => {
         ["og:url", url],
         ["og:site_name", "Szymon Klejny"],
         ["og:locale", "en_GB"],
-        ["og:type", "website"],
+        ["og:type", articleRoutes.includes(route) ? "article" : "website"],
         ["og:image", `${PRODUCTION_ORIGIN}/opengraph-image.png`],
       ]) {
         await expect(page.locator(`meta[property="${property}"]`)).toHaveAttribute("content", value);
@@ -54,6 +54,8 @@ test("main navigation reaches every section", async ({ page, isMobile }) => {
   for (const [label, path, heading] of [
     ["Work", "/projects/", /built/i],
     ["Playground", "/playground/", /automation playground/i],
+    // Six tabs don't fit at 320px, so phones reach Writing from the home page (tested below).
+    ...(isMobile ? [] : ([["Writing", "/writing/", /^Writing$/]] as const)),
     ["About", "/about/", /./],
     ["Contact", "/contact/", /./],
   ] as const) {
@@ -101,18 +103,83 @@ test("tabbing keeps the focused element clear of the sticky header and tab bar",
   expect(hidden).toEqual([]);
 });
 
-test("the root layout carries Person structured data from the site config", async ({ page }) => {
+const PERSON_ID = `${PRODUCTION_ORIGIN}/#person`;
+const WEBSITE_ID = `${PRODUCTION_ORIGIN}/#website`;
+
+async function jsonLd(page: Page) {
+  const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
+  return scripts.map((s) => JSON.parse(s));
+}
+
+test("home structured data is one WebSite and one Person with stable ids", async ({ page }) => {
   await page.goto("/");
-  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
-  expect(data).toEqual({
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Szymon Klejny",
-    jobTitle: "Software Developer & Automation Specialist",
-    url: `${PRODUCTION_ORIGIN}/`,
-    email: "sklejny@gmail.com",
-    sameAs: ["https://www.linkedin.com/in/szymon-klejny-732a58296/", "https://github.com/ketho-exe"],
-  });
+  const blocks = await jsonLd(page);
+  expect(blocks).toHaveLength(1);
+  const graph = blocks[0]["@graph"];
+  const website = graph.find((n: { "@type": string }) => n["@type"] === "WebSite");
+  const person = graph.find((n: { "@type": string }) => n["@type"] === "Person");
+  expect(website).toMatchObject({ "@id": WEBSITE_ID, url: `${PRODUCTION_ORIGIN}/`, name: "Szymon Klejny", publisher: { "@id": PERSON_ID } });
+  expect(person).toMatchObject({ "@id": PERSON_ID, name: "Szymon Klejny" });
+  // GitHub is verified; the sign-in-gated LinkedIn link stays ordinary navigation.
+  expect(person.sameAs).toEqual(["https://github.com/ketho-exe"]);
+});
+
+test("About is a ProfilePage whose main entity is the same Person", async ({ page }) => {
+  await page.goto("/about/");
+  const [profile] = await jsonLd(page);
+  expect(profile["@type"]).toBe("ProfilePage");
+  expect(profile.isPartOf).toEqual({ "@id": WEBSITE_ID });
+  expect(profile.mainEntity["@id"]).toBe(PERSON_ID);
+  expect(profile.mainEntity.name).toBe("Szymon Klejny");
+});
+
+test("articles are BlogPostings by the shared Person, without an article-specific image", async ({ page }) => {
+  for (const route of articleRoutes) {
+    await page.goto(route);
+    const [post] = await jsonLd(page);
+    expect(post["@type"]).toBe("BlogPosting");
+    expect(post.url).toBe(`${PRODUCTION_ORIGIN}${route}`);
+    expect(post.author["@id"]).toBe(PERSON_ID);
+    expect(post.publisher).toEqual({ "@id": PERSON_ID });
+    expect(post.isPartOf).toEqual({ "@id": WEBSITE_ID });
+    expect(post).not.toHaveProperty("image");
+    expect(post.headline).toBe(await page.locator("h1").innerText());
+  }
+});
+
+test("Writing is reachable from the home page and the footer, including at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  await page.getByRole("link", { name: /^All writing/ }).click();
+  await expect(page).toHaveURL("/writing/");
+  await expect(page.locator("h1")).toHaveText("Writing");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Writing", exact: true })).toBeVisible();
+});
+
+test("the article is readable at 320px and its links are crawlable without JavaScript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 640 }, baseURL });
+  const page = await context.newPage();
+  try {
+    await page.goto("/writing/");
+    for (const route of articleRoutes) {
+      const link = page.locator(`main a[href="${route}"]`).first();
+      await expect(link).toBeAttached();
+      expect(((await link.textContent()) ?? "").trim().length).toBeGreaterThan(10);
+    }
+    await page.goto("/");
+    await expect(page.locator(`a[href="${articleRoutes[0]}"]`).first()).toBeAttached();
+
+    await page.goto(articleRoutes[0]);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("article")).toContainText("PDF text layer first, English OCR second");
+    for (const href of ["/playground/", "/projects/document-intake-pipeline/", "/projects/automation-playground/"]) {
+      await expect(page.locator(`article a[href="${href}"]`).first()).toBeAttached();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  } finally {
+    await context.close();
+  }
 });
 
 test("only the home hero has an accent word and an entrance animation", async ({ page }) => {
@@ -293,6 +360,9 @@ test("robots, sitemap and share image are served", async ({ request, page }) => 
   expect(sitemapText).toContain("<urlset");
   // Absolute URLs must use the public domain; the vercel.app alias sits behind a login.
   expect(sitemapText).toContain(`<loc>${PRODUCTION_ORIGIN}/</loc>`);
+  // Every exported route is listed, nothing else is.
+  const locs = [...sitemapText.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
+  expect(locs).toEqual(routes.map((r) => `${PRODUCTION_ORIGIN}${r}`).sort());
   expect(await (await request.get("/robots.txt")).text()).toContain(`Sitemap: ${PRODUCTION_ORIGIN}/sitemap.xml`);
 
   await page.goto("/");

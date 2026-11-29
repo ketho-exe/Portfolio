@@ -8,8 +8,14 @@ import { ButtonLink, Eyebrow } from "@/components/ui";
 import { approach } from "@/content/approach";
 import { byline, getProject } from "@/content/projects";
 import { site } from "@/content/site";
+import { articles, readingMinutes } from "@/content/writing";
 import { heroRun } from "@/features/playground/hero-run";
 import { workflows } from "@/features/playground/workflows";
+import { homeGraph } from "@/app/structured-data";
+import { JsonLd } from "@/components/json-ld";
+
+const article = articles[0];
+const textLink = "inline-flex min-h-11 items-center text-soft underline decoration-muted underline-offset-4 hover:text-fg hover:decoration-fg";
 
 // Figures below come from src/content (owner's CV). Don't add numbers that aren't there.
 const readouts = [
@@ -20,6 +26,7 @@ const readouts = [
 
 const workCards = ["facilities-management-app", "document-intake-pipeline", "glide-apps-xero-integration"];
 
+// Title: the layout default (name · role). Description: site.description.
 export const metadata: Metadata = pageMetadata("/");
 
 /** Stagger index for the hero's one entrance. */
@@ -31,23 +38,28 @@ export default async function Home() {
 
   return (
     <>
+      <JsonLd data={homeGraph()} />
       {/* Hero: text beside a real run of the invoice workflow */}
       <section
         aria-labelledby="hero-title"
         className="mx-auto grid max-w-[1200px] items-center gap-x-14 gap-y-12 px-4 pt-12 pb-24 sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,640px)] lg:pb-32"
       >
         <div className="min-w-0">
-          <Eyebrow className="pop">Software developer · Automation · Integrations</Eyebrow>
-          <h1
-            id="hero-title"
-            style={d(1)}
-            className="pop mt-4 font-serif text-display-2 leading-[0.98] tracking-[-0.01em] text-balance lg:text-[clamp(56px,5.6vw,84px)]"
-          >
-            Quietly taking <em className="hl hl-draw not-italic">hours</em> out of the working week
+          {/* The name and profession lead the one h1, so they're the page's main heading text. */}
+          <h1 id="hero-title">
+            <span className="pop block text-base font-medium text-soft">
+              {site.name}, software developer<span className="sr-only">:</span>
+            </span>{" "}
+            <span
+              style={d(1)}
+              className="pop mt-4 block font-serif text-display-2 leading-[0.98] tracking-[-0.01em] text-balance lg:text-[clamp(56px,5.6vw,84px)]"
+            >
+              Quietly taking <em className="hl hl-draw not-italic">hours</em> out of the working week
+            </span>
           </h1>
           <p style={d(2)} className="pop mt-6 max-w-[560px] text-lg leading-relaxed text-soft">
-            I&apos;m {site.firstName}. Since 2024 I&apos;ve built internal business apps, workflow automation and
-            integrations for an accounting firm and a multi-business group.
+            I build business applications, workflow automation and integrations. Since 2024 I&apos;ve done that for
+            an accounting firm and a multi-business group.
           </p>
           <div style={d(3)} className="pop mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/projects/">
@@ -59,7 +71,22 @@ export default async function Home() {
             </ButtonLink>
           </div>
         </div>
-        <HeroRunCard run={run} className="pop" style={d(4)} />
+        <div style={d(4)} className="pop min-w-0">
+          <HeroRunCard run={run} />
+          {/* From the demo to the explanation and the work it's modelled on. */}
+          <ul aria-label="About this run" className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+            <li>
+              <Link href={`/writing/${article.slug}/`} className={textLink}>
+                How the invoice fields are extracted
+              </Link>
+            </li>
+            <li>
+              <Link href="/projects/document-intake-pipeline/" className={textLink}>
+                The document intake work it recreates
+              </Link>
+            </li>
+          </ul>
+        </div>
       </section>
 
       {/* Highlights */}
@@ -197,6 +224,44 @@ export default async function Home() {
             ))}
           </ul>
         </div>
+      </section>
+
+      {/* Writing */}
+      <section aria-labelledby="writing-title" className="mx-auto max-w-[1200px] px-4 pb-32 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div>
+            <Eyebrow>Writing</Eyebrow>
+            <h2 id="writing-title" className="mt-3 font-serif text-display-3 leading-none">
+              How the workflows work
+            </h2>
+          </div>
+          <Link href="/writing/" className="inline-flex min-h-11 items-center gap-2 text-soft hover:text-fg">
+            All writing
+            <Icon name="chevronRight" size={16} strokeWidth={1.5} />
+          </Link>
+        </div>
+        <ul className="mt-8 grid gap-4">
+          {articles.map((a) => (
+            <li key={a.slug}>
+              <Link
+                href={`/writing/${a.slug}/`}
+                className="panel lift flex flex-wrap items-end justify-between gap-6 rounded-card p-6 sm:p-8"
+              >
+                <span className="min-w-0 flex-[999_1_520px]">
+                  <span className="block font-mono text-xs text-muted">
+                    {a.topics.slice(0, 3).join(" · ")} · {readingMinutes(a)} min read
+                  </span>
+                  <span className="mt-3 block font-serif text-display-5 leading-[1.05]">{a.title}</span>
+                  <span className="mt-3 block max-w-[680px] text-base leading-relaxed text-soft">{a.description}</span>
+                </span>
+                <span className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-control border border-border-strong px-5 font-medium">
+                  Read the article
+                  <Icon name="chevronRight" size={16} strokeWidth={1.5} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Call to action */}
