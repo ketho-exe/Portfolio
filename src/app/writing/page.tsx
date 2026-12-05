@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMetadata } from "@/app/shared-metadata";
-import { Icon } from "@/components/icons";
 import { Container, Eyebrow } from "@/components/ui";
 import { site } from "@/content/site";
 import { articles, readingMinutes } from "@/content/writing";
@@ -15,7 +14,7 @@ export default function WritingPage() {
   return (
     <Container className="pt-16 pb-24">
       <Eyebrow>Technical notes by {site.name}</Eyebrow>
-      <h1 className="mt-4 font-serif text-display-1 leading-[0.9] ">Blog</h1>
+      <h1 className="rgb mt-4 font-serif text-display-1 leading-[0.9]">Blog</h1>
       <p className="mt-6 max-w-[620px] text-lg leading-normal text-soft">
         Technical notes on workflow automation and document processing. Each one explains code you can run in the{" "}
         <Link href="/playground/" prefetch={false} className="text-fg underline decoration-muted underline-offset-4 hover:decoration-fg">
@@ -38,9 +37,8 @@ export default function WritingPage() {
                 </Link>
               </h2>
               <p className="mt-4 max-w-[720px] text-lg leading-relaxed text-soft">{a.description}</p>
-              <p aria-hidden="true" className="mt-6 inline-flex items-center gap-2 font-medium">
-                Read the article
-                <Icon name="chevronRight" size={16} strokeWidth={1.5} />
+              <p aria-hidden="true" className="bracket mt-6 text-soft">
+                Read the article →
               </p>
             </article>
           </li>

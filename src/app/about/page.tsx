@@ -35,7 +35,7 @@ export default function AboutPage() {
       <div className="flex flex-wrap items-start gap-x-16 gap-y-10">
         <div className="min-w-0 flex-[999_1_600px]">
           <Eyebrow>About</Eyebrow>
-          <h1 className="mt-4 font-serif text-display-2 leading-[0.98] text-balance">
+          <h1 className="rgb mt-4 font-serif text-display-2 leading-[0.98] text-balance">
             I&apos;m {site.name}, a software developer
           </h1>
           <p className="mt-5 max-w-[640px] font-serif text-display-6 leading-tight text-fg">
@@ -58,7 +58,7 @@ export default function AboutPage() {
             </p>
           </div>
           <nav aria-labelledby="proof-title" className="mt-10 max-w-[640px]">
-            <h2 id="proof-title" className="text-sm font-medium text-muted">
+            <h2 id="proof-title" className="label">
               The work behind this
             </h2>
             <ul className="mt-3 border-t border-border">

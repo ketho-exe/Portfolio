@@ -28,7 +28,7 @@ export default function ContactPage() {
   return (
     <Container wide className="pt-16 pb-24 sm:pt-[72px]">
       <Eyebrow>Contact</Eyebrow>
-      <h1 className="mt-4 font-serif text-display-1 leading-[0.85] tracking-[-0.02em]">
+      <h1 className="rgb mt-4 font-serif text-display-1 leading-[0.85] tracking-[-0.02em]">
         Let&apos;s talk
       </h1>
       <p className="mt-6 max-w-[620px] text-xl leading-relaxed text-soft">
@@ -39,7 +39,7 @@ export default function ContactPage() {
       <section aria-labelledby="mail-title" className="panel mt-14 rounded-card p-6 sm:p-9">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <div className="min-w-0">
-            <h2 id="mail-title" className="text-sm font-medium text-muted">
+            <h2 id="mail-title" className="label">
               Email, the best way to reach me
             </h2>
             {site.email ? (

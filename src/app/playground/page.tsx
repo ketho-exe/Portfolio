@@ -32,7 +32,7 @@ export default function PlaygroundPage() {
       <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
         <div>
           <Eyebrow>Personal project · Live</Eyebrow>
-          <h1 className="mt-3 font-serif text-display-2 leading-[0.95]">
+          <h1 className="rgb mt-4 font-serif text-display-2 leading-[0.95]">
             Automation Playground
           </h1>
           <p className="mt-4 max-w-[640px] text-base leading-relaxed text-soft sm:text-lg">

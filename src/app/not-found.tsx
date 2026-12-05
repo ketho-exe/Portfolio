@@ -21,7 +21,7 @@ export default function NotFound() {
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div>
           <p className="font-mono text-xs text-danger">ERROR 404</p>
-          <h1 className="mt-3 font-serif text-display-1 leading-[0.92]">
+          <h1 className="rgb mt-3 font-serif text-display-1 leading-[0.92]">
             This page has been cancelled
           </h1>
         </div>

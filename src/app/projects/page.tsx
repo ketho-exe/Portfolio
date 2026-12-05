@@ -16,7 +16,7 @@ export default function ProjectsPage() {
       <div className="flex flex-wrap items-end justify-between gap-6 sm:gap-10">
         <div className="min-w-0 flex-[999_1_560px]">
           <Eyebrow>Work · {projects.length} projects</Eyebrow>
-          <h1 className="mt-4 font-display text-display-2 leading-[0.9] tracking-[-0.02em] sm:text-display-1">
+          <h1 className="rgb mt-4 font-display text-display-2 leading-[0.9] tracking-[-0.02em] sm:text-display-1">
             Things I&apos;ve built
           </h1>
           <p className="mt-6 max-w-[580px] text-lg leading-normal text-soft">
@@ -25,7 +25,7 @@ export default function ProjectsPage() {
           </p>
         </div>
         <aside aria-labelledby="legend-title" className="panel max-w-[400px] flex-[1_1_320px] rounded-card px-6 py-6">
-          <h2 id="legend-title" className="text-sm font-medium text-muted">
+          <h2 id="legend-title" className="label">
             How to read the labels
           </h2>
           <dl className="mt-4 grid gap-2 text-sm leading-snug">

@@ -97,14 +97,14 @@ export default async function ArticlePage({ params }: PageProps<"/writing/[slug]
             </li>
           </ol>
         </nav>
-        <h1 className="mt-8 max-w-[1000px] font-serif text-display-2 leading-[0.98] tracking-[-0.01em] text-balance">
+        <h1 className="rgb mt-8 max-w-[1000px] font-serif text-display-2 leading-[0.98] tracking-[-0.01em] text-balance">
           {a.title}
         </h1>
         <p className="mt-6 max-w-[720px] text-xl leading-normal text-soft">{a.description}</p>
         <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
           {meta.map(([label, value]) => (
             <div key={label}>
-              <dt className="text-sm text-muted">{label}</dt>
+              <dt className="label">{label}</dt>
               <dd className="mt-1 font-medium">
                 {label === "Author" ? (
                   <Link href="/about/" rel="author" className="underline decoration-muted underline-offset-4 hover:decoration-fg">
@@ -122,7 +122,7 @@ export default async function ArticlePage({ params }: PageProps<"/writing/[slug]
       <div className="mx-auto grid max-w-[1200px] gap-12 px-4 pt-16 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-x-16">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <nav aria-label="On this page" className="text-base">
-            <p className="mb-3 text-sm text-muted">On this page</p>
+            <p className="label mb-3">On this page</p>
             {a.sections.map((s) => (
               <a
                 key={s.id}
@@ -153,7 +153,7 @@ export default async function ArticlePage({ params }: PageProps<"/writing/[slug]
       </div>
 
       <nav aria-label="Related" className="mx-auto max-w-[1200px] px-4 pt-24 sm:px-6">
-        <p className="mb-4 text-sm text-muted">Keep going</p>
+        <p className="label mb-4">Keep going</p>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-5">
           {a.related.map((r) => (
             <Link

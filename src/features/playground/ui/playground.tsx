@@ -211,7 +211,7 @@ export function Playground() {
                 aria-pressed={i === workflowIndex}
                 onClick={() => pickWorkflow(i)}
                 className={`min-h-10 cursor-pointer rounded-chip px-4 text-sm font-medium transition-colors ${
-                  i === workflowIndex ? "bg-white/10 text-fg shadow-[inset_0_0_0_1px_var(--border)]" : "text-soft hover:text-fg"
+                  i === workflowIndex ? "bg-surface-hover text-fg shadow-[inset_0_0_0_1px_var(--border-strong)]" : "text-soft hover:text-fg"
                 }`}
               >
                 {w.definition.name}

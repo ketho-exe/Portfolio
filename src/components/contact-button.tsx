@@ -76,7 +76,7 @@ export function ContactButton() {
         aria-controls="contact-links"
         onClick={() => setMode(mode === "pinned" ? null : "pinned")}
         className={`tap relative z-10 flex size-14 cursor-pointer items-center justify-center rounded-full border border-accent-line bg-accent-deep text-fg hover:bg-surface-hover ${
-          open ? "shadow-[0_0_0_6px_var(--accent-soft),0_0_32px_rgb(80_130_255/0.45)]" : ""
+          open ? "shadow-[0_0_0_6px_var(--accent-soft),0_0_32px_var(--accent-hairline)]" : ""
         }`}
       >
         <Icon name={mode === "pinned" ? "close" : "chat"} size={20} strokeWidth={1.5} />
@@ -94,7 +94,7 @@ export function ContactButton() {
               <a
                 href={item.href}
                 onClick={() => setMode(null)}
-                className="relative flex size-12 items-center justify-center rounded-full border border-accent-line bg-surface-solid text-accent shadow-[0_0_0_4px_var(--accent-wash),0_8px_24px_-8px_rgb(80_130_255/0.6)] transition-colors hover:bg-accent-deep hover:text-fg focus-visible:bg-accent-deep focus-visible:text-fg"
+                className="relative flex size-12 items-center justify-center rounded-full border border-accent-line bg-surface-solid text-accent shadow-[0_0_0_4px_var(--accent-wash),0_8px_24px_-8px_var(--accent-line)] transition-colors hover:bg-accent-deep hover:text-fg focus-visible:bg-accent-deep focus-visible:text-fg"
                 {...(item.external && { target: "_blank", rel: "noopener noreferrer" })}
               >
                 <Icon name={item.icon} size={20} strokeWidth={1.5} />

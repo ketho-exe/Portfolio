@@ -30,7 +30,7 @@ export function ProjectIndex({ projects, featured }: { projects: Project[]; feat
               aria-pressed={filter === id}
               onClick={() => setFilter(id)}
               className={`min-h-11 cursor-pointer rounded-control px-5 text-base font-medium transition-colors ${
-                filter === id ? "bg-white/8 text-fg shadow-[inset_0_0_0_1px_var(--border)]" : "text-soft hover:bg-surface-2"
+                filter === id ? "bg-surface-hover text-fg shadow-[inset_0_0_0_1px_var(--border-strong)]" : "text-soft hover:bg-surface-2"
               }`}
             >
               {label} <span className="font-mono text-xs font-normal opacity-80">{count}</span>
@@ -45,7 +45,7 @@ export function ProjectIndex({ projects, featured }: { projects: Project[]; feat
       {filter !== "own" && (
         <Link href={`/projects/${featured.slug}/`} className="panel lift mt-6 flex flex-wrap overflow-hidden rounded-card">
           <span className="min-w-0 flex-[999_1_520px] p-6 sm:p-8">
-            <span className="block text-sm text-muted">Featured case study</span>
+            <span className="label block">Featured case study</span>
             <span className="mt-3 block font-serif text-display-4 leading-none">{featured.name}</span>
             <span className="mt-4 block max-w-[600px] text-lg leading-relaxed text-soft">{featured.summary}</span>
             <span className="mt-6 inline-flex min-h-11 items-center rounded-control border border-border-strong px-5 text-base font-medium">
@@ -55,12 +55,12 @@ export function ProjectIndex({ projects, featured }: { projects: Project[]; feat
           {featured.result && (
             <span className="flex min-w-0 flex-[1_1_300px] flex-col justify-center gap-4 border-border bg-bg/40 p-6 max-md:border-t sm:p-8 md:border-l">
               <span className="block">
-                <span className="block text-sm text-muted">Before</span>
+                <span className="label block">Before</span>
                 <span className="block font-serif text-display-5 leading-none text-soft">{featured.result.before}</span>
               </span>
               <span aria-hidden="true" className="block h-px bg-border" />
               <span className="block">
-                <span className="block text-sm text-muted">After</span>
+                <span className="label block">After</span>
                 <span className="mt-1 block font-serif text-display-5 leading-none"><span className="hl">{featured.result.after}</span></span>
               </span>
             </span>

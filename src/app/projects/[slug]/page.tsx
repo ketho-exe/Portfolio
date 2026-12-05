@@ -117,7 +117,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
           <span className="rounded-chip border border-border-strong px-3 py-1">{project.status}</span>
           <span className="rounded-chip border border-border-strong px-3 py-1">{project.categories.join(" · ")}</span>
         </div>
-        <h1 className="mt-6 max-w-[1000px] font-serif text-display-1 leading-[0.94] tracking-[-0.02em] text-balance">
+        <h1 className="rgb mt-6 max-w-[1000px] font-serif text-display-1 leading-[0.94] tracking-[-0.02em] text-balance">
           {project.headline ?? project.name}
         </h1>
         {project.headline && <p className="mt-3 font-mono text-sm text-muted">{project.name}</p>}
@@ -150,7 +150,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
         <dl className="panel mt-10 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] overflow-hidden rounded-card">
           {meta.map(([label, value]) => (
             <div key={label} className="border-r border-b border-border px-6 py-5">
-              <dt className="text-sm text-muted">{label}</dt>
+              <dt className="label">{label}</dt>
               <dd className="mt-2 font-medium">{value}</dd>
             </div>
           ))}
@@ -185,7 +185,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
         <div className={`${columns} pt-20`}>
           <div className="lg:sticky lg:top-28 lg:self-start">
             <nav aria-label="On this page" className="text-base">
-              <p className="mb-3 text-sm text-muted">On this page</p>
+              <p className="label mb-3">On this page</p>
               {sections.map(([key, heading]) => (
                 <a
                   key={key}
@@ -249,7 +249,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
       {!long && <div className={`${single} pt-10`}>{ask}</div>}
 
       <nav aria-label="More case studies" className="mx-auto max-w-[1200px] px-4 pt-24 sm:px-6">
-        <p className="mb-4 text-sm text-muted">Keep reading</p>
+        <p className="label mb-4">Keep reading</p>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-5">
           {[
             ["← Previous", prev],
