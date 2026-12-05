@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
+import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
 import { ContactButton } from "@/components/contact-button";
-import { SiteFooter, SiteHeader, TabBar } from "@/components/site-chrome";
+import { ScreenFrame, SiteFooter, SiteHeader, TabBar } from "@/components/site-chrome";
 import { site } from "@/content/site";
 import { csp } from "./csp";
 import { baseOpenGraph, homeTitle } from "./shared-metadata";
@@ -9,7 +9,8 @@ import "./globals.css";
 
 // Self-hosted at build time by next/font, so no request goes to Google (and the CSP holds).
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
+// Archivo is variable in weight and width; the width axis gives the condensed headlines (font-stretch: 72%).
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -22,13 +23,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a101d",
+  themeColor: "#0e0e0c",
   colorScheme: "dark",
 };
 
 // Structured data lives with the pages it describes (src/app/structured-data.ts), not here.
 
-// Runs before paint so a visitor who switched decorative motion off doesn't see it start.
+// Runs before paint so a visitor who switched the effects off doesn't see them start.
 const motionScript = `(function(){try{if(localStorage.getItem("motion")==="off")document.documentElement.dataset.motion="off"}catch(e){}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -36,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en-GB"
       suppressHydrationWarning
-      className={`${inter.variable} ${bricolage.variable} ${jetbrains.variable} h-full`}
+      className={`${inter.variable} ${archivo.variable} ${jetbrains.variable} h-full`}
     >
       <head>
         {process.env.NODE_ENV === "production" && <meta httpEquiv="Content-Security-Policy" content={csp} />}
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteFooter />
         <TabBar />
         <ContactButton />
+        <ScreenFrame />
       </body>
     </html>
   );

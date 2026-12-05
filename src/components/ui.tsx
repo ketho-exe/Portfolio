@@ -8,24 +8,44 @@ export function Container({ className = "", wide = false, ...props }: ComponentP
 
 type Variant = "primary" | "secondary" | "ghost";
 
-/** Primary: the one blue action per screen. Secondary: raised surface. Ghost: hairline only. */
+/** Pill buttons. Primary: the one accent action per screen. Secondary: raised surface. Ghost: outline only. */
 export function buttonClass(variant: Variant = "primary", className = "") {
   const styles = {
     primary: "bg-accent text-accent-fg hover:bg-accent-hover",
-    secondary: "border border-border-strong bg-surface-solid text-fg hover:bg-surface-hover",
-    ghost: "border border-border-strong text-fg hover:bg-surface-2",
+    secondary: "border border-border-strong bg-surface-solid text-fg hover:border-fg hover:bg-surface-hover",
+    ghost: "border border-border-strong text-fg hover:border-fg hover:bg-surface-2",
   }[variant];
-  return `tap inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-5 text-base font-medium ${styles} ${className}`;
+  return `tap inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-6 text-base font-medium ${styles} ${className}`;
 }
 
-/** For in-site routes. */
-export function ButtonLink({ variant = "primary", className = "", ...props }: ComponentProps<typeof Link> & { variant?: Variant }) {
-  return <Link className={buttonClass(variant, className)} {...props} />;
+/** Text-roll label: the label twice in a one-line window; the copy is hidden from screen readers. */
+function Roll({ children }: { children: ReactNode }) {
+  return (
+    <span className="roll">
+      <span>{children}</span>
+      <span aria-hidden="true">{children}</span>
+    </span>
+  );
+}
+
+type ButtonProps = { variant?: Variant; roll?: boolean };
+
+/** For in-site routes. `roll` rolls the label on hover (home page buttons). */
+export function ButtonLink({ variant = "primary", roll = false, className = "", children, ...props }: ComponentProps<typeof Link> & ButtonProps) {
+  return (
+    <Link className={buttonClass(variant, className)} {...props}>
+      {roll ? <Roll>{children}</Roll> : children}
+    </Link>
+  );
 }
 
 /** For files, mailto: and external URLs, which shouldn't go through client-side routing. */
-export function ButtonAnchor({ variant = "primary", className = "", ...props }: ComponentProps<"a"> & { variant?: Variant }) {
-  return <a className={buttonClass(variant, className)} {...props} />;
+export function ButtonAnchor({ variant = "primary", roll = false, className = "", children, ...props }: ComponentProps<"a"> & ButtonProps) {
+  return (
+    <a className={buttonClass(variant, className)} {...props}>
+      {roll ? <Roll>{children}</Roll> : children}
+    </a>
+  );
 }
 
 /** Small mono tag. */
@@ -37,9 +57,9 @@ export function Tag({ children, className = "" }: { children: ReactNode; classNa
   );
 }
 
-/** Quiet label above headings. */
+/** Section label above headings: mono, uppercase, in brackets ("[Work]"). One per section, never decoration. */
 export function Eyebrow({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <p className={`text-sm font-medium text-muted ${className}`}>{children}</p>;
+  return <p className={`label ${className}`}>{children}</p>;
 }
 
 export function SectionHeading({
@@ -56,7 +76,7 @@ export function SectionHeading({
   return (
     <div className="max-w-3xl">
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 id={id} className="mt-3 font-serif text-display-3 leading-none text-balance">
+      <h2 id={id} className="mt-4 font-display text-display-3 leading-none text-balance">
         {title}
       </h2>
       {children && <p className="mt-4 text-base leading-relaxed text-soft text-pretty">{children}</p>}

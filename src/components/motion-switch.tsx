@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-// The pre-paint script in layout.tsx sets data-motion="off" from storage; this switch keeps it in sync.
+// The pre-paint script in layout.tsx sets data-motion="off" from storage; every switch keeps it in sync.
 const EVENT = "motionchange";
 const subscribe = (cb: () => void) => {
   window.addEventListener(EVENT, cb);
@@ -10,12 +10,16 @@ const subscribe = (cb: () => void) => {
 };
 const motionOn = () => document.documentElement.dataset.motion !== "off";
 
-/** True unless the visitor switched decorative motion off. For use in client components. */
+/** True unless the visitor switched the effects off. For use in client components. */
 export function useMotionOn() {
   return useSyncExternalStore(subscribe, motionOn, () => true);
 }
 
-export function MotionSwitch() {
+/**
+ * The one Effects control: off removes the CRT layer, the RGB split, the glitch, the marquee, the blinking dot and
+ * the entrances. Shown in the header (desktop) and the footer HUD; both copies share one state.
+ */
+export function MotionSwitch({ className = "" }: { className?: string }) {
   const on = useMotionOn();
 
   function toggle() {
@@ -33,23 +37,14 @@ export function MotionSwitch() {
   return (
     <button
       type="button"
-      role="switch"
-      aria-checked={on}
+      aria-pressed={on}
       onClick={toggle}
-      className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-control px-2 text-sm text-soft hover:text-fg"
+      className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-control border border-border-strong px-4 font-mono text-[13px] tracking-[-0.02em] text-soft uppercase transition-colors hover:border-fg hover:text-fg ${className}`}
     >
-      {/* Visually hidden on very narrow screens so the site name fits, and from 768px to 1023px so the
-          header nav fits; still the switch's accessible name. */}
-      <span className="max-[374px]:sr-only md:max-lg:sr-only">Motion</span>
-      <span
-        aria-hidden="true"
-        className={`relative h-6 w-10 rounded-full transition-colors duration-150 ${on ? "bg-soft" : "bg-border-strong"}`}
-      >
-        <span
-          className={`absolute top-0.5 left-0.5 size-5 rounded-full transition-[transform,background-color] duration-150 ease-(--ease) ${
-            on ? "translate-x-4 bg-bg" : "bg-soft"
-          }`}
-        />
+      Effects
+      {/* The state is aria-pressed; the bracket is its visible echo, so it stays out of the accessible name. */}
+      <span aria-hidden="true" className={on ? "text-accent" : "text-muted"}>
+        [{on ? "on" : "off"}]
       </span>
     </button>
   );

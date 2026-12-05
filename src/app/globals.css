@@ -1,44 +1,49 @@
 @import "tailwindcss";
 
 /*
- * One dark theme: Midnight Studio. Navy surfaces, near-white type and electric blue for the primary
- * action, links that matter and the one fact in a section (.hl). Supersedes D-036's yellow and serif.
- * Text colours are tuned for contrast on --bg and on .panel surfaces.
+ * One dark theme: "after-hours terminal" (D-037). A CRT office terminal left running at night: warm near-black,
+ * warm off-white type and one hot red-orange accent for the primary action, the one fact that matters, label
+ * numbers and the ribbon. Supersedes Midnight Studio and D-036's yellow. Text colours pass WCAG AA on --bg,
+ * --surface-solid and --surface-hover (muted is the tightest pair: about 4.7:1 on --surface-hover).
  */
 :root {
-  --bg: #0a101d;
+  --bg: #0e0e0c;
   /* Sticky chrome only (header, tab bar, contact menu): content scrolls under it. */
-  --surface: rgb(16 27 49 / 0.8);
-  /* Raised surface for cards and panels. */
-  --surface-solid: #101b31;
+  --surface: rgb(14 14 12 / 0.82);
+  /* Raised surface for cards, panels and the run card. */
+  --surface-solid: #141412;
   /* Hover step for raised surfaces. */
-  --surface-hover: #16243f;
-  --surface-2: rgb(149 187 255 / 0.06);
-  --border: #2b3955;
-  --border-strong: #3b4c6e;
-  /* Three text roles: primary, secondary, muted. */
-  --fg: #f1f5ff;
-  --soft: #a9b8d3;
-  --muted: #8494b2;
-  --accent: #95bbff;
-  --accent-hover: #b4cfff;
-  --accent-fg: #101b34;
-  /* Deep blue fill: the SK badge and the contact trigger. */
-  --accent-deep: #1b3264;
-  --accent-soft: rgb(149 187 255 / 0.12);
+  --surface-hover: #1b1b18;
+  --surface-2: rgb(242 238 227 / 0.06);
+  --border: rgb(242 238 227 / 0.12);
+  --border-strong: rgb(242 238 227 / 0.22);
+  /* Three text roles: primary, secondary, muted. Warm, never pure white. */
+  --fg: #f2eee3;
+  --soft: #b9b4a8;
+  --muted: #8a857a;
+  --accent: #ff5a2b;
+  --accent-hover: #ff7650;
+  --accent-fg: #0e0e0c;
+  /* Dark accent fill: the contact trigger. */
+  --accent-deep: #2b1710;
+  --accent-soft: rgb(255 90 43 / 0.12);
   /* Accent alphas: wash (hover/panel fill), hairline (dividers), line (borders that mark the accent). */
-  --accent-wash: rgb(149 187 255 / 0.08);
-  --accent-hairline: rgb(149 187 255 / 0.25);
-  --accent-line: rgb(149 187 255 / 0.45);
-  --ok: #5cc285;
-  --ok-soft: rgb(92 194 133 / 0.12);
-  --ok-solid: #122619;
-  --danger: #ff8a84;
-  --danger-soft: rgb(255 105 97 / 0.14);
-  --danger-solid: #301618;
-  --code: rgb(0 0 0 / 0.4);
-  /* One easing curve for every transition and the one entrance. */
-  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --accent-wash: rgb(255 90 43 / 0.08);
+  --accent-hairline: rgb(255 90 43 / 0.25);
+  --accent-line: rgb(255 90 43 / 0.5);
+  --ok: #7fd69b;
+  --ok-soft: rgb(127 214 155 / 0.12);
+  --ok-solid: #142219;
+  /* Pink-red, so errors don't read as the red-orange accent. */
+  --danger: #ff7f8c;
+  --danger-soft: rgb(255 127 140 / 0.12);
+  --danger-solid: #2a1416;
+  /* Terminal and list wells. */
+  --code: #0b0b0a;
+  /* One easing curve (expo-out) for every transition and entrance. */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* RGB split for display type: a soft glow plus a red copy left and a blue copy right. */
+  --rgb-split: 0 0 8px rgb(242 238 227 / 0.16), -0.6px 0 rgb(255 40 70 / 0.42), 0.6px 0 rgb(40 150 255 / 0.42);
   /* Sticky chrome: header bottom edge (pt-3 + h-16) and the space the phone tab bar covers. */
   --header-h: 76px;
   --tabbar-h: 96px;
@@ -73,30 +78,31 @@
   --color-code: var(--code);
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  /* Display face for headlines. `font-serif` is kept as an alias so every page picks up the new face. */
-  --font-display: var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
-  --font-serif: var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
+  /* Display face for headlines: Archivo, condensed. `font-serif` is kept as an alias so every page picks it up. */
+  --font-display: var(--font-archivo), var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-archivo), var(--font-inter), system-ui, sans-serif;
 
   /* Display scale, largest first. Pages set their own leading. */
-  --text-display-1: clamp(52px, 7vw, 104px);
-  --text-display-2: clamp(44px, 5.6vw, 84px);
-  --text-display-3: clamp(34px, 4vw, 56px);
-  --text-display-4: clamp(30px, 3.4vw, 46px);
-  --text-display-5: clamp(24px, 2.4vw, 34px);
+  --text-display-1: clamp(56px, 7.6vw, 116px);
+  --text-display-2: clamp(48px, 6vw, 92px);
+  --text-display-3: clamp(38px, 4.4vw, 64px);
+  --text-display-4: clamp(32px, 3.6vw, 50px);
+  --text-display-5: clamp(26px, 2.6vw, 36px);
   --text-display-6: clamp(22px, 2vw, 28px);
-  --text-display-1--line-height: 0.94;
-  --text-display-2--line-height: 0.98;
-  --text-display-3--line-height: 1;
-  --text-display-4--line-height: 1.02;
-  --text-display-5--line-height: 1.05;
+  --text-display-1--line-height: 0.92;
+  --text-display-2--line-height: 0.94;
+  --text-display-3--line-height: 0.96;
+  --text-display-4--line-height: 1;
+  --text-display-5--line-height: 1.04;
   --text-display-6--line-height: 1.1;
 
-  /* Radii: tags and inner tiles, controls (buttons, nav items), panels, cards.
-     rounded-full is only for dots and the Motion switch. */
+  /* Radii: tags (6px), controls (full pills), panels and cards (16px), the home playground stage (24px).
+     rounded-full is for dots, round icon buttons and pills that aren't controls. */
   --radius-chip: 6px;
-  --radius-control: 10px;
-  --radius-panel: 12px;
-  --radius-card: 20px;
+  --radius-control: 999px;
+  --radius-panel: 16px;
+  --radius-card: 16px;
+  --radius-stage: 24px;
 }
 
 html {
@@ -129,12 +135,45 @@ body {
   outline-offset: 3px;
 }
 
-/* Display type: bold and tightly tracked. In a layer so tracking-* utilities can still adjust it. */
+/* Display type: Archivo condensed, semibold, tightly tracked. In a layer so tracking-* utilities can adjust it. */
 @layer components {
   .font-display,
   .font-serif {
-    font-weight: 700;
+    font-weight: 600;
+    font-stretch: 72%;
     letter-spacing: -0.035em;
+  }
+
+  /* Interface labels: always mono, 13px, uppercase, in brackets, muted. A system, not a random eyebrow.
+     The brackets are drawn, with empty alt text, so screen readers and accessible names skip them. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  :is(.label, .bracket)::before {
+    content: "[";
+    content: "[" / "";
+  }
+  :is(.label, .bracket)::after {
+    content: "]";
+    content: "]" / "";
+  }
+  /* Bracketed text links and nav items: mono uppercase, same brackets as labels. */
+  .bracket {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  /* The current page's nav item: accent brackets. */
+  .bracket[aria-current="page"]::before,
+  .bracket[aria-current="page"]::after {
+    color: var(--accent);
   }
 }
 
@@ -143,8 +182,8 @@ body {
 /* Sticky chrome (header, tab bar, contact menu): content scrolls under it, so it blurs what's behind. */
 .chrome {
   background: var(--surface);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border);
 }
 
@@ -155,54 +194,27 @@ body {
 }
 
 .canvas-dots {
-  background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1.3px);
+  background-image: radial-gradient(rgb(242 238 227 / 0.1) 1px, transparent 1.3px);
   background-size: 20px 20px;
 }
 
 /* Squared grid behind case-study process figures, like ledger paper. */
 .blueprint {
-  background-image: linear-gradient(rgb(149 187 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(149 187 255 / 0.05) 1px, transparent 1px);
+  background-image: linear-gradient(rgb(242 238 227 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(242 238 227 / 0.05) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
-/* Home hero backdrop: a faint square grid fading out from a blue glow. Decorative only. */
-.hero-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-}
-.hero-backdrop::before,
-.hero-backdrop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.hero-backdrop::before {
-  background-image: linear-gradient(rgb(149 187 255 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(149 187 255 / 0.07) 1px, transparent 1px);
-  background-size: 48px 48px;
-  background-position: center top;
-  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 65% 40%, #000 20%, transparent 75%);
-  mask-image: radial-gradient(ellipse 75% 70% at 65% 40%, #000 20%, transparent 75%);
-}
-.hero-backdrop::after {
-  background: radial-gradient(ellipse 45% 50% at 72% 42%, rgb(80 130 255 / 0.18), transparent 70%);
-}
-
-/* The hero's invoice panel: navy with a crisper, bluer border and a soft glow. */
-.invoice-panel {
+/* The hero's run card: a terminal panel with a slightly stronger hairline. */
+.terminal {
   background: var(--surface-solid);
-  border: 1px solid rgb(149 187 255 / 0.32);
-  box-shadow: 0 24px 80px -32px rgb(80 130 255 / 0.45);
+  border: 1px solid var(--border-strong);
 }
 
 /* 404 departure board. */
 .board {
   background: var(--surface-solid);
-  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 2px 0 rgb(242 238 227 / 0.04);
 }
 
 /* ── Interaction ──────────────────────────────────────────────────────── */
@@ -244,18 +256,75 @@ body {
   bottom: 0.1em;
   height: 0.38em;
   border-radius: 2px;
-  background: rgb(149 187 255 / 0.32);
+  background: rgb(255 90 43 / 0.38);
   transform-origin: left;
 }
 
-/* ── Motion ───────────────────────────────────────────────────────────── */
+/* Text-roll label (pill buttons on the home page): the label sits twice in a one-line window and rolls up on
+   hover. The second copy is aria-hidden, so it's read once. */
+.roll {
+  display: inline-flex;
+  flex-direction: column;
+  height: 1.3em;
+  line-height: 1.3em;
+  overflow: hidden;
+}
+.roll > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 1.3em;
+}
+
+/* Selected work and blog rows: the name brightens and slides right; the summary comes up to full opacity. */
+.work-row .work-name {
+  transition:
+    color 0.5s var(--ease),
+    transform 0.6s var(--ease);
+}
+.work-row .work-summary {
+  opacity: 0.6;
+  transition: opacity 0.5s var(--ease);
+}
+.work-row:is(:hover, :focus-visible) .work-name {
+  color: var(--fg);
+  transform: translateX(18px);
+}
+.work-row:is(:hover, :focus-visible) .work-summary {
+  opacity: 1;
+}
+
+/* ── Motion: entrances ───────────────────────────────────────────────── */
 
 @keyframes rise {
   from {
-    transform: translateY(8px);
+    transform: translateY(24px);
+    opacity: 0;
   }
   to {
     transform: none;
+    opacity: 1;
+  }
+}
+@keyframes word-rise {
+  from {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes field-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
   }
 }
 @keyframes flip {
@@ -274,14 +343,28 @@ body {
   }
 }
 
-/* Keep the hero fully legible while its elements move into place. */
+/* Hero headline: each word rises out of its own mask. --wd is the word's delay (80ms stagger). */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0 0.05em 0.1em;
+  margin: 0 -0.05em -0.1em;
+  vertical-align: top;
+}
+.word > span {
+  display: inline-block;
+  animation: word-rise 0.9s var(--ease) both;
+  animation-delay: var(--wd, 0s);
+}
+
+/* The hero's paragraph, buttons and run card fade up after the headline. --delay is set per element. */
 .pop {
-  animation: rise 0.5s var(--ease) both;
-  animation-delay: calc(var(--d, 0) * 60ms);
+  animation: rise 0.9s var(--ease) both;
+  animation-delay: var(--delay, 0s);
 }
 .run-field {
-  animation: rise 0.3s var(--ease) both;
-  animation-delay: calc(360ms + var(--i, 0) * 35ms);
+  animation: field-in 0.5s var(--ease) both;
+  animation-delay: calc(1s + var(--i, 0) * 70ms);
 }
 
 .flap {
@@ -291,7 +374,7 @@ body {
   background: var(--surface-hover);
   box-shadow:
     inset 0 -1px 0 rgb(0 0 0 / 0.6),
-    inset 0 1px 0 rgb(255 255 255 / 0.05);
+    inset 0 1px 0 rgb(242 238 227 / 0.05);
   animation: flip 0.4s var(--ease) both;
   animation-delay: calc(var(--d, 0) * 70ms);
 }
@@ -315,9 +398,143 @@ body {
   }
 }
 
-/* The Motion switch turns the entrance animations off (the visitor's choice is stored).
-   The reading progress stays: it follows the visitor's own scrolling. */
-[data-motion="off"] :is(.pop, .run-field, .flap) {
+/* ── Effects: the CRT screen ──────────────────────────────────────────── */
+
+/*
+ * Everything in this section is decoration. It only runs while the Effects switch is on (no data-motion="off")
+ * and the visitor hasn't asked for reduced motion; see the gate at the end of the section.
+ */
+@keyframes crt-roll {
+  from {
+    transform: translateY(-25vh);
+  }
+  to {
+    transform: translateY(100vh);
+  }
+}
+@keyframes crt-flicker {
+  50% {
+    opacity: 0.94;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes glitch {
+  0% {
+    transform: translate(-2px) skew(-8deg);
+    text-shadow:
+      -2px 0 rgb(255 40 70 / 0.7),
+      2px 0 rgb(40 150 255 / 0.7);
+  }
+  20% {
+    clip-path: inset(0 0 45%);
+    transform: translate(3px) skew(6deg);
+    text-shadow:
+      -2px 0 rgb(255 40 70 / 0.7),
+      2px 0 rgb(40 150 255 / 0.7);
+  }
+  45% {
+    clip-path: inset(55% 0 0);
+    transform: translate(3px) skew(6deg);
+    text-shadow:
+      2px 0 rgb(255 40 70 / 0.7),
+      -2px 0 rgb(40 150 255 / 0.7);
+  }
+  70% {
+    clip-path: none;
+    transform: translate(1px) skew(-3deg);
+    text-shadow: none;
+  }
+  100% {
+    clip-path: none;
+    transform: none;
+    text-shadow: none;
+  }
+}
+
+/* Screen frame: a fixed overlay with the bezel, scanlines and a rolling light band. Below the sticky
+   chrome (z-20), so it can never sit over the header, the tab bar or the contact button. */
+.crt {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 30px;
+  box-shadow:
+    inset 0 0 120px rgb(0 0 0 / 0.75),
+    inset 0 0 0 1px rgb(242 238 227 / 0.06),
+    0 0 0 60px #050505;
+}
+/* The bezel border only from 768px: on phones it wastes width. */
+@media (width >= 48rem) {
+  .crt {
+    border: 10px solid #050505;
+  }
+}
+.crt-scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
+  animation: crt-flicker 0.12s steps(2) infinite;
+}
+.crt-roll {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 25vh;
+  background: linear-gradient(transparent, rgb(242 238 227 / 0.05) 50%, transparent);
+  animation: crt-roll 7s linear infinite;
+}
+
+/* Diagonal ribbon: a rotated accent strip with a marquee of the technologies. */
+.ribbon-track {
+  display: flex;
+  width: max-content;
+}
+
+/* Session counter's blinking dot. */
+.blink {
+  display: inline-block;
+}
+
+/* The gate: effects on only with Effects on and no reduced-motion request. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) {
+    .crt {
+      display: block;
+    }
+    .rgb {
+      text-shadow: var(--rgb-split);
+    }
+    .glitch:hover {
+      animation: glitch 0.36s steps(1);
+    }
+    .ribbon-track {
+      animation: marquee 45s linear infinite;
+    }
+    .blink {
+      animation: blink 1.2s steps(1) infinite;
+    }
+    .roll > span {
+      transition: transform 0.45s var(--ease);
+    }
+    :is(a, button):hover > .roll > span {
+      transform: translateY(-100%);
+    }
+  }
+}
+
+/* Effects off: no entrances either. The reading progress stays: it follows the visitor's own scrolling. */
+[data-motion="off"] :is(.pop, .run-field, .flap, .word > span) {
   animation: none !important;
 }
 
@@ -401,7 +618,7 @@ body {
 
 .react-flow {
   --xy-background-color: transparent;
-  --xy-edge-stroke: rgb(255 255 255 / 0.25);
+  --xy-edge-stroke: rgb(242 238 227 / 0.25);
   --xy-edge-stroke-selected: var(--accent);
   --xy-edge-label-background-color: var(--bg);
   --xy-edge-label-color: var(--muted);
@@ -434,6 +651,7 @@ body {
   fill: var(--bg);
 }
 
+
 /* ── Preferences ──────────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
@@ -452,15 +670,27 @@ body {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  .crt-roll {
+    display: none;
+  }
 }
 
 @media (prefers-contrast: more) {
   :root {
-    --muted: #c2cde2;
-    --soft: #e2e9f7;
-    --border: rgb(241 245 255 / 0.6);
+    --muted: #c9c4b8;
+    --soft: #e4e0d5;
+    --border: rgb(242 238 227 / 0.6);
+    --border-strong: rgb(242 238 227 / 0.75);
   }
   .chrome {
     background: var(--surface-solid);
+  }
+  /* No scanlines or colour fringes when the visitor wants maximum contrast. */
+  .crt-scan,
+  .crt-roll {
+    display: none;
+  }
+  .rgb {
+    text-shadow: none !important;
   }
 }

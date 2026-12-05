@@ -11,7 +11,7 @@ const isActive = (pathname: string, href: string) => pathname === href || pathna
 export function NavLinks() {
   const pathname = usePathname();
   return (
-    <ul className="flex items-center gap-1 text-base">
+    <ul className="flex items-center gap-0.5">
       {nav.map(({ href, label }) => {
         const active = isActive(pathname, href);
         // Contact stands out as the header's one clear call to action.
@@ -23,12 +23,8 @@ export function NavLinks() {
               // The playground bundle (React Flow, Zod) is large; don't prefetch it from every page.
               prefetch={href === "/playground/" ? false : undefined}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex min-h-10 items-center rounded-control px-3 transition-colors lg:px-4 ${
-                contact
-                  ? `ml-1 border border-accent-line font-medium text-accent hover:bg-accent-wash ${active ? "bg-accent-wash" : ""}`
-                  : active
-                    ? "bg-white/8 text-fg shadow-[inset_0_0_0_1px_var(--border)]"
-                    : "text-soft hover:bg-surface-2 hover:text-fg"
+              className={`bracket glitch inline-flex min-h-10 items-center px-2 transition-colors lg:px-2.5 ${
+                contact || active ? "text-fg" : "text-soft hover:text-fg"
               }`}
             >
               {label}
@@ -70,7 +66,7 @@ export function TabLinks() {
               prefetch={href === "/playground/" ? false : undefined}
               aria-current={active ? "page" : undefined}
               className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-1 rounded-panel text-xs font-medium ${
-                active ? "bg-white/8 text-fg" : "text-muted"
+                active ? "bg-surface-hover text-fg [&_svg]:text-accent" : "text-muted"
               }`}
             >
               <Icon name={icon} size={18} strokeWidth={1.5} />
