@@ -29,6 +29,7 @@ npm run dev      # http://localhost:3000
 | `npm run check` | Lint + typecheck + tests + build (run before committing) |
 | `npm run e2e` | Playwright journeys + axe accessibility checks against `out/` (build first; uses installed Edge locally) |
 | `npm run check:all` | `check` + `e2e` |
+| `node scripts/make-brand-images.mjs` | Redraws the favicon, apple icon and share image from the built site (run after `npm run build`, then build again) |
 
 ## Structure
 
@@ -44,7 +45,8 @@ src/
     workflows/  workflow definitions + sample inputs (expected outcomes tested)
     ui/         React Flow graph, replay, inspector
 e2e/            Playwright specs (pages, navigation, motion switch, playground, file intake, axe); fixtures/ builds synthetic test files
-scripts/        serve-out.mjs (static server for e2e), copy-vendor.mjs (pre-dev/build), fix-segment-files.mjs (postbuild, see below)
+scripts/        serve-out.mjs (static server for e2e), copy-vendor.mjs (pre-dev/build), fix-segment-files.mjs (postbuild, see below),
+                make-brand-images.mjs (favicon, apple icon, share image)
 ```
 
 ## Content

@@ -10,8 +10,17 @@ export const baseOpenGraph = { type: "website", siteName: site.name, locale: "en
 /** The home page's <title>; also the layout default. */
 export const homeTitle = `${site.name} · ${site.role}`;
 
-/** app/opengraph-image.png. The file convention only fills it in where no page sets `openGraph`. */
-const shareImage = { url: "/opengraph-image.png", type: "image/png", width: 1200, height: 630, alt: `${site.name}, ${site.role}` };
+/**
+ * app/opengraph-image.png (made by scripts/make-brand-images.mjs). The file convention only fills it in where no page
+ * sets `openGraph`. The alt text reads out the image's words; keep it in step with opengraph-image.alt.txt.
+ */
+const shareImage = {
+  url: "/opengraph-image.png",
+  type: "image/png",
+  width: 1200,
+  height: 630,
+  alt: `${site.name}, software developer: Software that cuts busywork.`,
+};
 
 type PageMeta = {
   /** Page title; the layout template appends " · {name}" unless `absolute`. Omit for the home title. */
