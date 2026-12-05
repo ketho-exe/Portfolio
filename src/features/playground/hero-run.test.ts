@@ -4,6 +4,7 @@ import { formatDate, formatMoney, heroRun } from "./hero-run";
 describe("home hero run card", () => {
   it("shows the real result of the Clear invoice sample", async () => {
     const run = await heroRun();
+    expect(run.id).toBe("document-processing");
     expect(run.workflow).toBe("Invoice extraction");
     expect(run.fileName).toBe("brightline-inv-20431.pdf");
     expect(run.status).toBe("Ready for approval");

@@ -6,6 +6,8 @@ import { documentProcessing } from "./workflows/document-processing";
  * Runs at build time (the home page is static), so every step, field and score shown is real engine output.
  */
 export type HeroRun = {
+  /** Workflow id, e.g. "document-processing" (the run card's title bar). */
+  id: string;
   workflow: string;
   fileName: string;
   steps: { id: string; label: string; status: "success" | "skipped"; simulated: boolean }[];
@@ -53,6 +55,7 @@ export async function heroRun(): Promise<HeroRun> {
   const currency = String(extracted.currency);
 
   return {
+    id: wf.definition.id,
     workflow: wf.definition.name,
     fileName: String(sample.input.fileName),
     steps: result.order.map((id) => {
