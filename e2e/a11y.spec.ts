@@ -12,6 +12,16 @@ for (const motion of ["reduce", "no-preference"] as const) {
         await page.emulateMedia({ reducedMotion: motion });
         await page.goto(route);
         if (route === "/playground/") await expect(page.locator(".react-flow__node")).not.toHaveCount(0);
+        // Measure the settled page: the home entrances fade in from opacity 0. Looping effects and the
+        // scroll-driven reading progress never finish, so wait only for one-off, time-based animations.
+        await page.evaluate(() =>
+          Promise.all(
+            document
+              .getAnimations()
+              .filter((a) => a.timeline === document.timeline && a.effect?.getTiming().iterations !== Infinity)
+              .map((a) => a.finished.catch(() => undefined)),
+          ),
+        );
         const { violations } = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
           .analyze();

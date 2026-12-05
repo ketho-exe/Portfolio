@@ -37,13 +37,15 @@ test.describe("every page", () => {
   }
 });
 
-test("at 320px the full name fits in the header and the Motion switch keeps its name", async ({ page }) => {
+test("at 320px the full name fits in the header and the Effects switch is in the footer HUD", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
   const name = page.getByRole("link", { name: /home/ }).locator("span", { hasText: /^Szymon Klejny$/ });
   await expect(name).toBeVisible();
   expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-  await expect(page.getByRole("switch", { name: "Motion" })).toBeVisible();
+  // The header copy shows from 1024px; below that the footer HUD has the only one.
+  await expect(page.getByRole("banner").getByRole("button", { name: "Effects" })).toBeHidden();
+  await expect(page.getByRole("contentinfo").getByRole("button", { name: "Effects" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
@@ -234,11 +236,15 @@ test("the article is readable at 320px and its links are crawlable without JavaS
   }
 });
 
-test("only the home hero has an accent word and an entrance animation", async ({ page }) => {
+test("only the home hero and closing call to action have an accent word; only the hero has entrances", async ({ page }) => {
   for (const route of routes) {
     await page.goto(route);
     const accentWords = page.locator(":is(h1, h2, h3) em");
-    await expect(accentWords).toHaveCount(route === "/" ? 1 : 0);
+    await expect(accentWords).toHaveCount(route === "/" ? 2 : 0);
+    if (route === "/") {
+      await expect(page.locator("#hero-title em")).toHaveText("busywork.");
+      await expect(page.locator("#cta-title em")).toHaveText("spreadsheets?");
+    }
     const heroPops = page.locator('section[aria-labelledby="hero-title"] .pop');
     expect(await page.locator(".pop").count()).toBe(await heroPops.count());
   }
@@ -312,17 +318,66 @@ test("ids on the About page are unique", async ({ page }) => {
   expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
 });
 
-test("the Motion switch pauses decorative motion and remembers it", async ({ page }) => {
+test("the Effects switch turns every effect off, keeps both copies in step and remembers it", async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const html = page.locator("html");
-  const motion = page.getByRole("switch", { name: "Motion" });
-  await expect(motion).toHaveAttribute("aria-checked", "true");
-  await motion.click();
-  await expect(motion).toHaveAttribute("aria-checked", "false");
+  const footer = page.getByRole("contentinfo").getByRole("button", { name: "Effects" });
+  const header = page.getByRole("banner").getByRole("button", { name: "Effects" });
+  const effects = () =>
+    page.evaluate(() => ({
+      crt: getComputedStyle(document.querySelector(".crt")!).display,
+      rgb: getComputedStyle(document.querySelector("#hero-title .rgb")!).textShadow,
+      ribbon: getComputedStyle(document.querySelector(".ribbon-track")!).animationName,
+      blink: document.querySelector(".blink") ? getComputedStyle(document.querySelector(".blink")!).animationName : "none",
+    }));
+
+  await expect(footer).toHaveAttribute("aria-pressed", "true");
+  await expect(footer).toContainText("[on]");
+  const on = await effects();
+  expect(on.crt).toBe("block");
+  expect(on.rgb).not.toBe("none");
+  expect(on.ribbon).toBe("marquee");
+
+  await footer.click();
+  await expect(footer).toHaveAttribute("aria-pressed", "false");
+  await expect(footer).toContainText("[off]");
+  if (!isMobile) await expect(header).toHaveAttribute("aria-pressed", "false");
   await expect(html).toHaveAttribute("data-motion", "off");
+  expect(await effects()).toEqual({ crt: "none", rgb: "none", ribbon: "none", blink: "none" });
+
   await page.reload();
   await expect(html).toHaveAttribute("data-motion", "off");
-  await expect(page.getByRole("switch", { name: "Motion" })).toHaveAttribute("aria-checked", "false");
+  await expect(footer).toHaveAttribute("aria-pressed", "false");
+});
+
+test("reduced motion turns the effects off even with the Effects switch on", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("contentinfo").getByRole("button", { name: "Effects" })).toHaveAttribute("aria-pressed", "true");
+  const fx = await page.evaluate(() => ({
+    crt: getComputedStyle(document.querySelector(".crt")!).display,
+    rgb: getComputedStyle(document.querySelector("#hero-title .rgb")!).textShadow,
+    word: getComputedStyle(document.querySelector(".word > span")!).animationName,
+  }));
+  expect(fx).toEqual({ crt: "none", rgb: "none", word: "none" });
+});
+
+test("the screen frame never covers the header, tab bar or contact button", async ({ page }) => {
+  await page.goto("/");
+  const z = await page.evaluate(() => {
+    const zi = (el: Element | null) => (el ? Number(getComputedStyle(el).zIndex) : NaN);
+    const crt = document.querySelector(".crt")!;
+    return {
+      pointer: getComputedStyle(crt).pointerEvents,
+      hidden: crt.getAttribute("aria-hidden"),
+      crt: zi(crt),
+      chrome: [zi(document.querySelector("header")), zi(document.querySelector('nav[aria-label="Sections"]')), zi(document.querySelector(".fab"))],
+    };
+  });
+  expect(z.pointer).toBe("none");
+  expect(z.hidden).toBe("true");
+  for (const c of z.chrome) expect(c).toBeGreaterThan(z.crt);
 });
 
 test("the contact button opens email, LinkedIn and GitHub links", async ({ page, isMobile }) => {
