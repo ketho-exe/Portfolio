@@ -41,6 +41,8 @@ export const site: SiteConfig = {
 
 export const nav = [
   { href: "/projects/", label: "Work" },
+  // Freelance services (D-039). Outreach links point at /services/websites/ and /services/automation/ directly.
+  { href: "/services/", label: "Services" },
   { href: "/playground/", label: "Playground" },
   // Labelled Blog; the URL stays /writing/ so existing links, canonicals and the sitemap keep working.
   { href: "/writing/", label: "Blog" },

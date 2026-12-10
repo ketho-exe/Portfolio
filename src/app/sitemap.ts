@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { projects } from "@/content/projects";
+import { servicePaths } from "@/content/services";
 import { site } from "@/content/site";
 import { articles } from "@/content/writing";
 
@@ -11,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
     "/projects/",
+    ...servicePaths,
     "/playground/",
     "/writing/",
     "/about/",

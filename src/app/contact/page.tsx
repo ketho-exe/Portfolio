@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/app/shared-metadata";
+import Link from "next/link";
 import { CopyButton } from "@/components/copy-button";
+import { EnquiryButton } from "@/components/services";
 import { Icon, type IconName } from "@/components/icons";
 import { ButtonAnchor, Container, Eyebrow, Note, Placeholder } from "@/components/ui";
+import { services } from "@/content/services";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = pageMetadata("/contact/", {
   title: "Contact",
-  description: `Contact ${site.name}: email, LinkedIn, GitHub and CV.`,
+  description: `Contact ${site.name} about a website, an automation or a software project: email, LinkedIn, GitHub and CV.`,
 });
 
 type Channel = { label: string; body: string; href: string | null; icon: IconName; external?: boolean; download?: boolean };
@@ -32,8 +35,8 @@ export default function ContactPage() {
         Let&apos;s talk
       </h1>
       <p className="mt-6 max-w-[620px] text-xl leading-relaxed text-soft">
-        Get in touch about software development and automation work, or a process you&apos;d like to take the manual
-        work out of.
+        Get in touch about a website, an automation or a software project, or a process you&apos;d like to take the
+        manual work out of.
       </p>
 
       <section aria-labelledby="mail-title" className="panel mt-14 rounded-card p-6 sm:p-9">
@@ -77,6 +80,27 @@ export default function ContactPage() {
             ))}
           </ol>
         </div>
+      </section>
+
+      {/* Enquiry starters (D-039): each opens an email with that service's subject and questions. No form: see the note. */}
+      <section aria-labelledby="topic-title" className="panel mt-5 rounded-card p-6 sm:p-9">
+        <h2 id="topic-title" className="label">
+          Start with a topic
+        </h2>
+        <ul className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-x-8 gap-y-6">
+          {services.map((s) => (
+            <li key={s.slug} className="flex flex-col items-start gap-3 border-t-2 border-border-strong pt-4">
+              <span className="font-term text-[26px] leading-none uppercase">{s.name}</span>
+              <span className="text-base leading-normal text-soft">{s.outcome}</span>
+              <span className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2">
+                <EnquiryButton service={s}>Email about {s.slug === "development" ? "software" : s.name.toLowerCase()}</EnquiryButton>
+                <Link href={s.href} className="bracket inline-flex min-h-11 items-center px-1 text-soft">
+                  Details<span className="sr-only"> about {s.name.toLowerCase()}</span>
+                </Link>
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="more-title" className="mt-5">

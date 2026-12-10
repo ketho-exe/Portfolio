@@ -6,6 +6,7 @@ import { Fragment } from "react";
 import { Icon } from "@/components/icons";
 import { ButtonLink, buttonClass, Note } from "@/components/ui";
 import { byline, caseStudySections, getProject, projects, type CaseStudyKey, type Project } from "@/content/projects";
+import { servicesForProject } from "@/content/services";
 
 export const dynamicParams = false;
 
@@ -35,10 +36,19 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
   const rest = sections.slice(splitAt);
   const words = Object.values(project.caseStudy).flat().join(" ").split(" ").filter(Boolean).length;
   const long = words > LONG_ARTICLE_WORDS;
+  // The service this work backs up (D-039), so a prospect can go from the evidence to the offer.
+  const service = servicesForProject(project.slug)[0];
   const ask = (
-    <ButtonLink href="/contact/" variant="secondary" className="min-h-11 px-4 text-xl">
-      Ask me about this
-    </ButtonLink>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 lg:flex-col lg:items-start">
+      <ButtonLink href="/contact/" variant="secondary" className="min-h-11 px-4 text-xl">
+        Ask me about this
+      </ButtonLink>
+      {service && (
+        <Link href={service.href} className="bracket inline-flex min-h-11 items-center px-1 text-soft">
+          Need something similar? {service.name} →
+        </Link>
+      )}
+    </div>
   );
 
   const isProfessional = project.kind === "Professional work";

@@ -5,6 +5,7 @@ import { HeroRunCard } from "@/components/hero-run-card";
 import { ButtonAnchor, ButtonLink, Eyebrow } from "@/components/ui";
 import { approach } from "@/content/approach";
 import { byline, getProject, projects } from "@/content/projects";
+import { services } from "@/content/services";
 import { site } from "@/content/site";
 import { articles, readingMinutes } from "@/content/writing";
 import { heroRun } from "@/features/playground/hero-run";
@@ -102,9 +103,13 @@ export default async function Home() {
           </ul>
         </section>
 
+        {/* "Work with me" leads to the services (D-039); the other two are the ways to check the work first. */}
         <div style={rv(1.15)} className="rv mt-10 flex flex-wrap gap-3.5">
-          <ButtonAnchor href="#work">View work</ButtonAnchor>
-          <ButtonLink href="/playground/" prefetch={false}>
+          <ButtonLink href="/services/">Work with me</ButtonLink>
+          <ButtonAnchor href="#work" variant="secondary">
+            View work
+          </ButtonAnchor>
+          <ButtonLink href="/playground/" prefetch={false} variant="secondary">
             Run the playground
           </ButtonLink>
         </div>
@@ -160,6 +165,36 @@ export default async function Home() {
             );
           })}
         </ol>
+      </section>
+
+      {/* Services (D-039): the three ways to hire me, each leading to its page or section */}
+      <section aria-labelledby="services-title" className={`${section} pb-24`}>
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div>
+            <Eyebrow>Services</Eyebrow>
+            <h2 id="services-title" className="mt-3 font-display text-display-3">
+              Hire me for
+            </h2>
+          </div>
+          <Link href="/services/" className={bracketLink}>
+            All services →
+          </Link>
+        </div>
+        <ul className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-5">
+          {services.map((s, i) => (
+            <li key={s.slug}>
+              <Link href={s.href} className="panel lift flex h-full flex-col gap-3 p-6">
+                <span className="font-term text-[26px] leading-none uppercase">
+                  <span aria-hidden="true" className="text-muted">
+                    {nn(i)}{" "}
+                  </span>
+                  {s.name} →
+                </span>
+                <span className="text-[15px] leading-relaxed text-soft">{s.outcome}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Blog (URL stays /writing/) */}
@@ -262,6 +297,9 @@ export default async function Home() {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3.5">
           <ButtonLink href="/contact/">Get in touch</ButtonLink>
+          <ButtonLink href="/services/" variant="secondary">
+            See services
+          </ButtonLink>
           <ButtonLink href="/about/" variant="ghost">
             More about me
           </ButtonLink>

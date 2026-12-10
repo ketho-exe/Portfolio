@@ -19,6 +19,12 @@ export function PathLabel({ className = "" }: { className?: string }) {
   );
 }
 
+/**
+ * Links that leave the header between 768 and 1024px, where six don't fit beside the home link (D-039). They're the
+ * ones the phone tab bar leaves out too; the footer always has them.
+ */
+const wideOnly = new Set<string>(["Blog", "About"]);
+
 /** Desktop navigation (768px and up): VT323 links, inverse video on hover and focus. */
 export function NavLinks() {
   const pathname = usePathname();
@@ -27,7 +33,7 @@ export function NavLinks() {
       {nav.map(({ href, label }) => {
         const active = isActive(pathname, href);
         return (
-          <li key={href}>
+          <li key={href} className={wideOnly.has(label) ? "max-lg:hidden" : undefined}>
             <Link
               href={href}
               // The playground bundle (React Flow, Zod) is large; don't prefetch it from every page.
@@ -44,12 +50,12 @@ export function NavLinks() {
   );
 }
 
-// Six tabs don't fit at 320px, so Blog stays out of the tab bar; phones reach it from the home page
-// and the footer.
+// Six tabs don't fit at 320px, so Blog and About stay out of the tab bar; phones reach them from the home page
+// and the footer. Services takes About's place (D-039): it's where a prospect from an outreach email goes next.
 const tabIcons: Partial<Record<(typeof nav)[number]["label"], IconName>> = {
   Work: "work",
+  Services: "bolt",
   Playground: "play",
-  About: "about",
   Contact: "contact",
 };
 const tabs: { href: string; label: string; icon: IconName }[] = [
