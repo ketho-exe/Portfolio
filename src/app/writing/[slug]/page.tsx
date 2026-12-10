@@ -133,7 +133,7 @@ export default async function ArticlePage({ params }: PageProps<"/writing/[slug]
               </a>
             ))}
           </nav>
-          <ButtonLink href="/playground/" prefetch={false} variant="secondary" className="mt-7 min-h-11 px-4 text-sm">
+          <ButtonLink href="/playground/" prefetch={false} variant="secondary" className="mt-7 min-h-11 px-4 text-xl">
             <Icon name="play" size={14} />
             Run it yourself
           </ButtonLink>

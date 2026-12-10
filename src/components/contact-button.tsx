@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { site } from "@/content/site";
 import { Icon, type IconName } from "./icons";
+import { rv } from "./reveal";
 
 type Item = { label: string; href: string; icon: IconName; external: boolean };
 
@@ -21,8 +22,9 @@ const SLOTS = [
 type Mode = "hover" | "pinned" | null;
 
 /**
- * Floating contact button whose email, LinkedIn and GitHub links fan out on an arc. Desktop only: below 768px the tab bar
- * already has Contact, and the button would cover content.
+ * Round phosphor contact button on the glass's bottom right (rendered by CrtFrame outside the bent layer, so its
+ * click targets match what's drawn). Email, LinkedIn and GitHub fan out on an arc. Desktop only: below 768px the
+ * tab bar already has Contact, and the button would cover content.
  * Open state lives in React, not CSS :hover/:focus-within, because touch browsers keep those
  * "stuck" after a tap, which made the menu impossible to close on phones.
  */
@@ -53,7 +55,8 @@ export function ContactButton() {
   return (
     <div
       ref={root}
-      className={`fab fixed right-8 bottom-8 z-30 hidden size-14 md:block ${open ? "open" : ""}`}
+      style={rv(1.5)}
+      className={`fab rv absolute right-[6.5%] bottom-[9%] z-30 hidden size-[62px] md:block ${open ? "open" : ""}`}
       onPointerEnter={(e) => e.pointerType === "mouse" && !mode && setMode("hover")}
       onPointerLeave={(e) => e.pointerType === "mouse" && mode === "hover" && setMode(null)}
       onBlur={(e) => {
@@ -75,11 +78,9 @@ export function ContactButton() {
         aria-expanded={open}
         aria-controls="contact-links"
         onClick={() => setMode(mode === "pinned" ? null : "pinned")}
-        className={`tap relative z-10 flex size-14 cursor-pointer items-center justify-center rounded-full border border-accent-line bg-accent-deep text-fg hover:bg-surface-hover ${
-          open ? "shadow-[0_0_0_6px_var(--accent-soft),0_0_32px_var(--accent-hairline)]" : ""
-        }`}
+        className="fab-trigger relative z-10 flex size-[62px] cursor-pointer items-center justify-center"
       >
-        <Icon name={mode === "pinned" ? "close" : "chat"} size={20} strokeWidth={1.5} />
+        <Icon name={mode === "pinned" ? "close" : "chat"} size={24} strokeWidth={2} />
       </button>
       {/* inert while closed, so the hidden links can't be tabbed to or tapped. */}
       <ul id="contact-links" aria-label="Contact links" inert={!open} className="absolute inset-0">
@@ -94,13 +95,13 @@ export function ContactButton() {
               <a
                 href={item.href}
                 onClick={() => setMode(null)}
-                className="relative flex size-12 items-center justify-center rounded-full border border-accent-line bg-surface-solid text-accent shadow-[0_0_0_4px_var(--accent-wash),0_8px_24px_-8px_var(--accent-line)] transition-colors hover:bg-accent-deep hover:text-fg focus-visible:bg-accent-deep focus-visible:text-fg"
+                className="fab-link relative flex size-[50px] items-center justify-center"
                 {...(item.external && { target: "_blank", rel: "noopener noreferrer" })}
               >
-                <Icon name={item.icon} size={20} strokeWidth={1.5} />
+                <Icon name={item.icon} size={22} strokeWidth={2} />
                 <span
                   data-side={slot.side}
-                  className="fab-label chrome rounded-chip px-2 py-1 text-sm font-medium text-fg"
+                  className="fab-label"
                 >
                   {item.label}
                 </span>

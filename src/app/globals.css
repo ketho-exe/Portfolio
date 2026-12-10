@@ -1,51 +1,53 @@
 @import "tailwindcss";
 
 /*
- * One dark theme: "after-hours terminal" (D-037). A CRT office terminal left running at night: warm near-black,
- * warm off-white type and one hot red-orange accent for the primary action, the one fact that matters, label
- * numbers and the ribbon. Supersedes Midnight Studio and D-036's yellow. Text colours pass WCAG AA on --bg,
- * --surface-solid and --surface-hover (muted is the tightest pair: about 4.7:1 on --surface-hover).
+ * One theme: "CRT monitor" (D-038, supersedes D-037). Every page sits on the curved glass of a red-phosphor CRT:
+ * phosphor type on dark glass, a pixel grid, a soft glow and a vignette. Hover is inverse video (phosphor fill,
+ * dark text). Text colours pass WCAG AA on every glass and surface tone: muted is the tightest pair, about 4.8:1 on
+ * --surface-hover.
  */
 :root {
-  --bg: #0e0e0c;
-  /* Sticky chrome only (header, tab bar, contact menu): content scrolls under it. */
-  --surface: rgb(14 14 12 / 0.82);
+  /* Glass: --bg at the edges, --glass-hi in the middle (the screen's radial gradient). */
+  --bg: #160504;
+  --glass-hi: #2e0c08;
+  /* Sticky chrome (header, tab bar, contact labels): content scrolls under it. */
+  --surface: rgb(30 8 5 / 0.95);
   /* Raised surface for cards, panels and the run card. */
-  --surface-solid: #141412;
+  --surface-solid: #210806;
   /* Hover step for raised surfaces. */
-  --surface-hover: #1b1b18;
-  --surface-2: rgb(242 238 227 / 0.06);
-  --border: rgb(242 238 227 / 0.12);
-  --border-strong: rgb(242 238 227 / 0.22);
-  /* Three text roles: primary, secondary, muted. Warm, never pure white. */
-  --fg: #f2eee3;
-  --soft: #b9b4a8;
-  --muted: #8a857a;
-  --accent: #ff5a2b;
-  --accent-hover: #ff7650;
-  --accent-fg: #0e0e0c;
-  /* Dark accent fill: the contact trigger. */
-  --accent-deep: #2b1710;
-  --accent-soft: rgb(255 90 43 / 0.12);
-  /* Accent alphas: wash (hover/panel fill), hairline (dividers), line (borders that mark the accent). */
-  --accent-wash: rgb(255 90 43 / 0.08);
-  --accent-hairline: rgb(255 90 43 / 0.25);
-  --accent-line: rgb(255 90 43 / 0.5);
-  --ok: #7fd69b;
-  --ok-soft: rgb(127 214 155 / 0.12);
-  --ok-solid: #142219;
-  /* Pink-red, so errors don't read as the red-orange accent. */
-  --danger: #ff7f8c;
-  --danger-soft: rgb(255 127 140 / 0.12);
-  --danger-solid: #2a1416;
+  --surface-hover: #3a110b;
+  --surface-2: rgb(255 122 92 / 0.08);
+  --border: rgb(255 122 92 / 0.28);
+  --border-strong: rgb(238 122 98 / 0.7);
+  /* Three text roles: primary phosphor, secondary, muted. */
+  --fg: #ff7a5c;
+  --soft: #ee7a62;
+  --muted: #d8705a;
+  /* The accent is the phosphor itself; it stands out by inverse video, not by a second hue. */
+  --accent: #ff7a5c;
+  --accent-hover: #ff9a80;
+  --accent-fg: #160504;
+  --accent-deep: #3a110b;
+  --accent-soft: rgb(255 122 92 / 0.14);
+  --accent-wash: rgb(255 122 92 / 0.08);
+  --accent-hairline: rgb(255 122 92 / 0.3);
+  --accent-line: rgb(255 122 92 / 0.6);
+  /* Status colours stay off the phosphor hue so they read as states. */
+  --ok: #9be8a9;
+  --ok-soft: rgb(155 232 169 / 0.12);
+  --ok-solid: #13200f;
+  --danger: #ff9ecf;
+  --danger-soft: rgb(255 158 207 / 0.12);
+  --danger-solid: #2c0b1b;
   /* Terminal and list wells. */
-  --code: #0b0b0a;
-  /* One easing curve (expo-out) for every transition and entrance. */
+  --code: #120403;
+  /* Phosphor glow behind text. */
+  --glow: rgb(255 90 60 / 0.3);
+  /* One easing curve (expo-out) for transitions; the monitor's own movement uses --crt-ease. */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  /* RGB split for display type: a soft glow plus a red copy left and a blue copy right. */
-  --rgb-split: 0 0 8px rgb(242 238 227 / 0.16), -0.6px 0 rgb(255 40 70 / 0.42), 0.6px 0 rgb(40 150 255 / 0.42);
-  /* Sticky chrome: header bottom edge (pt-3 + h-16) and the space the phone tab bar covers. */
-  --header-h: 76px;
+  --crt-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Sticky header height inside the glass, and the space the phone tab bar covers. */
+  --header-h: 64px;
   --tabbar-h: 96px;
   color-scheme: dark;
 }
@@ -76,82 +78,84 @@
   --color-danger-soft: var(--danger-soft);
   --color-danger-solid: var(--danger-solid);
   --color-code: var(--code);
-  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  /* Display face for headlines: Archivo, condensed. `font-serif` is kept as an alias so every page picks it up. */
-  --font-display: var(--font-archivo), var(--font-inter), system-ui, sans-serif;
-  --font-serif: var(--font-archivo), var(--font-inter), system-ui, sans-serif;
+  /* Body and figures: IBM Plex Mono. Terminal labels: VT323. Display: Archivo, wide and black. */
+  --font-sans: var(--font-plex-mono), ui-monospace, monospace;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-term: var(--font-vt323), var(--font-plex-mono), ui-monospace, monospace;
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  /* `font-serif` is kept as an alias so every page picks up the display face. */
+  --font-serif: var(--font-archivo), system-ui, sans-serif;
 
-  /* Display scale, largest first. Pages set their own leading. */
-  --text-display-1: clamp(56px, 7.6vw, 116px);
-  --text-display-2: clamp(48px, 6vw, 92px);
-  --text-display-3: clamp(38px, 4.4vw, 64px);
-  --text-display-4: clamp(32px, 3.6vw, 50px);
-  --text-display-5: clamp(26px, 2.6vw, 36px);
-  --text-display-6: clamp(22px, 2vw, 28px);
+  /* Display scale, largest first. Archivo at width 125 is wide, so the sizes are smaller than D-037's. */
+  --text-display-1: clamp(34px, 5.4vw, 84px);
+  --text-display-2: clamp(30px, 4.4vw, 66px);
+  --text-display-3: clamp(26px, 3.4vw, 50px);
+  --text-display-4: clamp(22px, 2.6vw, 38px);
+  --text-display-5: clamp(19px, 2vw, 28px);
+  --text-display-6: clamp(17px, 1.6vw, 22px);
   --text-display-1--line-height: 0.92;
   --text-display-2--line-height: 0.94;
-  --text-display-3--line-height: 0.96;
+  --text-display-3--line-height: 0.98;
   --text-display-4--line-height: 1;
-  --text-display-5--line-height: 1.04;
+  --text-display-5--line-height: 1.05;
   --text-display-6--line-height: 1.1;
 
-  /* Radii: tags (6px), controls (full pills), panels and cards (16px), the home playground stage (24px).
-     rounded-full is for dots, round icon buttons and pills that aren't controls. */
-  --radius-chip: 6px;
-  --radius-control: 999px;
-  --radius-panel: 16px;
-  --radius-card: 16px;
-  --radius-stage: 24px;
+  /* Radii: square terminal controls and panels; round only for dots and the contact button. */
+  --radius-chip: 2px;
+  --radius-control: 0px;
+  --radius-panel: 4px;
+  --radius-card: 4px;
+  --radius-stage: 6px;
+}
+
+html,
+body {
+  height: 100%;
+  /* The page scrolls inside the glass (#screen), never the window. */
+  overflow: hidden;
+  background: #0b0b0c;
 }
 
 html {
-  background: var(--bg);
   color: var(--fg);
   -webkit-text-size-adjust: 100%;
-  /* Keep focused and anchored elements clear of the sticky header and (on phones) the tab bar. */
-  scroll-padding-top: calc(var(--header-h) + 16px);
-}
-@media (width < 48rem) {
-  html {
-    scroll-padding-bottom: calc(var(--tabbar-h) + 8px);
-  }
 }
 
 body {
-  background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--accent-fg);
+  background: var(--fg);
+  color: var(--bg);
+  text-shadow: none;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--fg);
   outline-offset: 3px;
 }
 
-/* Display type: Archivo condensed, semibold, tightly tracked. In a layer so tracking-* utilities can adjust it. */
 @layer components {
+  /* Display type: Archivo at its widest, black, uppercase. In a layer so tracking-* utilities can adjust it. */
   .font-display,
   .font-serif {
-    font-weight: 600;
-    font-stretch: 72%;
-    letter-spacing: -0.035em;
+    font-weight: 900;
+    font-stretch: 125%;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    overflow-wrap: break-word;
   }
 
-  /* Interface labels: always mono, 13px, uppercase, in brackets, muted. A system, not a random eyebrow.
+  /* Interface labels: VT323, uppercase, in brackets, muted. A system, not a random eyebrow.
      The brackets are drawn, with empty alt text, so screen readers and accessible names skip them. */
   .label {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    line-height: 1.5;
+    font-family: var(--font-term);
+    font-size: 21px;
+    line-height: 1.1;
     font-weight: 400;
-    letter-spacing: -0.02em;
     text-transform: uppercase;
     color: var(--muted);
   }
@@ -163,49 +167,91 @@ body {
     content: "]";
     content: "]" / "";
   }
-  /* Bracketed text links and nav items: mono uppercase, same brackets as labels. */
+  /* Bracketed text links and nav items: VT323 uppercase, same brackets as labels. */
   .bracket {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    letter-spacing: -0.02em;
+    font-family: var(--font-term);
+    font-size: 21px;
+    line-height: 1;
     text-transform: uppercase;
   }
-  /* The current page's nav item: accent brackets. */
-  .bracket[aria-current="page"]::before,
-  .bracket[aria-current="page"]::after {
-    color: var(--accent);
+
+  /* Terminal buttons: VT323 in a 2px phosphor box, "[ LABEL ]". */
+  .btn-term {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    padding: 10px 20px;
+    border: 2px solid currentColor;
+    background: transparent;
+    font-family: var(--font-term);
+    font-size: 24px;
+    line-height: 1;
+    text-transform: uppercase;
+    cursor: pointer;
   }
+  .btn-term::before {
+    content: "[";
+    content: "[" / "";
+  }
+  .btn-term::after {
+    content: "]";
+    content: "]" / "";
+  }
+}
+
+/* ── Inverse video ────────────────────────────────────────────────────── */
+
+/* Hover and keyboard focus on nav links, buttons and rows: phosphor fill, dark text. Unlayered, so it beats the
+   colour utilities on the element and its children. */
+:is(.inv, a.bracket, .btn-term, .work-row) {
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+:is(.inv, a.bracket, .btn-term, .work-row):is(:hover, :focus-visible),
+:is(.inv, a.bracket, .btn-term, .work-row):is(:hover, :focus-visible) * {
+  background-color: var(--fg);
+  color: var(--bg);
+  text-shadow: none;
+  outline: none;
+}
+:is(.inv, a.bracket, .btn-term, .work-row):is(:hover, :focus-visible) * {
+  background-color: transparent;
+}
+/* The current page's nav item. */
+.bracket[aria-current="page"] {
+  text-decoration: underline 2px;
+  text-underline-offset: 5px;
 }
 
 /* ── Surfaces ─────────────────────────────────────────────────────────── */
 
-/* Sticky chrome (header, tab bar, contact menu): content scrolls under it, so it blurs what's behind. */
+/* Sticky chrome (header, tab bar, contact labels). Solid: a backdrop blur under the bend filter is costly. */
 .chrome {
   background: var(--surface);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
   border: 1px solid var(--border);
 }
 
-/* Cards and panels: depth from a surface step and a hairline, no shadow. */
+/* Cards and panels: a surface step and a hairline, no shadow. */
 .panel {
   background: var(--surface-solid);
   border: 1px solid var(--border);
 }
 
 .canvas-dots {
-  background-image: radial-gradient(rgb(242 238 227 / 0.1) 1px, transparent 1.3px);
+  background-image: radial-gradient(rgb(255 122 92 / 0.16) 1px, transparent 1.3px);
   background-size: 20px 20px;
 }
 
 /* Squared grid behind case-study process figures, like ledger paper. */
 .blueprint {
-  background-image: linear-gradient(rgb(242 238 227 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(242 238 227 / 0.05) 1px, transparent 1px);
+  background-image: linear-gradient(rgb(255 122 92 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 122 92 / 0.07) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
-/* The hero's run card: a terminal panel with a slightly stronger hairline. */
+/* The run card: a terminal panel with a stronger hairline. */
 .terminal {
   background: var(--surface-solid);
   border: 1px solid var(--border-strong);
@@ -214,17 +260,16 @@ body {
 /* 404 departure board. */
 .board {
   background: var(--surface-solid);
-  box-shadow: inset 0 2px 0 rgb(242 238 227 / 0.04);
 }
 
 /* ── Interaction ──────────────────────────────────────────────────────── */
 
-/* Buttons: colour on hover, a small press. */
+/* Buttons: a small press. */
 .tap {
   transition:
     transform 0.15s var(--ease),
-    background-color 0.15s var(--ease),
-    border-color 0.15s var(--ease);
+    background-color 0.12s,
+    color 0.12s;
 }
 .tap:active {
   transform: scale(0.98);
@@ -255,44 +300,15 @@ body {
   right: -0.06em;
   bottom: 0.1em;
   height: 0.38em;
-  border-radius: 2px;
-  background: rgb(255 90 43 / 0.38);
-  transform-origin: left;
+  background: rgb(255 122 92 / 0.3);
 }
 
-/* Text-roll label (pill buttons on the home page): the label sits twice in a one-line window and rolls up on
-   hover. The second copy is aria-hidden, so it's read once. */
-.roll {
-  display: inline-flex;
-  flex-direction: column;
-  height: 1.3em;
-  line-height: 1.3em;
-  overflow: hidden;
+/* Work and blog rows: the arrow slides right on hover (the row itself goes inverse). */
+.work-row .arr {
+  transition: transform 0.2s var(--ease);
 }
-.roll > span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 1.3em;
-}
-
-/* Selected work and blog rows: the name brightens and slides right; the summary comes up to full opacity. */
-.work-row .work-name {
-  transition:
-    color 0.5s var(--ease),
-    transform 0.6s var(--ease);
-}
-.work-row .work-summary {
-  opacity: 0.6;
-  transition: opacity 0.5s var(--ease);
-}
-.work-row:is(:hover, :focus-visible) .work-name {
-  color: var(--fg);
-  transform: translateX(18px);
-}
-.work-row:is(:hover, :focus-visible) .work-summary {
-  opacity: 1;
+.work-row:is(:hover, :focus-visible) .arr {
+  transform: translateX(8px);
 }
 
 /* ── Motion: entrances ───────────────────────────────────────────────── */
@@ -300,16 +316,6 @@ body {
 @keyframes rise {
   from {
     transform: translateY(24px);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-@keyframes word-rise {
-  from {
-    transform: translateY(110%);
     opacity: 0;
   }
   to {
@@ -343,80 +349,353 @@ body {
   }
 }
 
-/* Hero headline: each word rises out of its own mask. --wd is the word's delay (80ms stagger). */
-.word {
-  display: inline-block;
-  overflow: hidden;
-  padding: 0 0.05em 0.1em;
-  margin: 0 -0.05em -0.1em;
-  vertical-align: top;
-}
-.word > span {
-  display: inline-block;
-  animation: word-rise 0.9s var(--ease) both;
-  animation-delay: var(--wd, 0s);
-}
-
-/* The hero's paragraph, buttons and run card fade up after the headline. --delay is set per element. */
-.pop {
-  animation: rise 0.9s var(--ease) both;
-  animation-delay: var(--delay, 0s);
-}
 .run-field {
   animation: field-in 0.5s var(--ease) both;
-  animation-delay: calc(1s + var(--i, 0) * 70ms);
+  animation-delay: calc(0.3s + var(--i, 0) * 70ms);
 }
 
 .flap {
   display: inline-block;
   padding: 2px 8px;
-  border-radius: 4px;
   background: var(--surface-hover);
-  box-shadow:
-    inset 0 -1px 0 rgb(0 0 0 / 0.6),
-    inset 0 1px 0 rgb(242 238 227 / 0.05);
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.6);
   animation: flip 0.4s var(--ease) both;
   animation-delay: calc(var(--d, 0) * 70ms);
 }
 
-/* Reading progress under the header on case studies (scroll-driven where supported). */
+/* Reading progress under the header on case studies, driven by the glass's scroll (named on .crt-scroll). */
 .read-progress {
   position: absolute;
   left: 16px;
   right: 16px;
   bottom: 0;
   height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
+  background: var(--fg);
   transform-origin: left;
   transform: scaleX(0);
 }
 @supports (animation-timeline: scroll()) {
   .read-progress {
     animation: scroll-progress linear both;
-    animation-timeline: scroll(root);
+    animation-timeline: --screen;
   }
 }
 
-/* ── Effects: the CRT screen ──────────────────────────────────────────── */
+/* ── CRT monitor ──────────────────────────────────────────────────────── */
 
 /*
- * Everything in this section is decoration. It only runs while the Effects switch is on (no data-motion="off")
- * and the visitor hasn't asked for reduced motion; see the gate at the end of the section.
+ * Housing → tunnel (shaded walls) → glass (three nested elliptical clips) → screen. The page scrolls in .crt-scroll,
+ * inside .crt-bend, which carries the barrel-bend filter; the grid, vignette, sheen and glare sit on top, unbent.
+ * crt-frame.tsx moves the housing (tilt), the glass (shift in the tunnel), the walls (--dx/--dy) and the glare
+ * (--gx/--gy) with the mouse; the transitions below smooth it.
  */
-@keyframes crt-roll {
-  from {
-    transform: translateY(-25vh);
+@property --dx {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --dy {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --gx {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 32%;
+}
+@property --gy {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 20%;
+}
+
+.crt-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #0b0b0c;
+  perspective: 2200px;
+}
+.crt-housing {
+  position: absolute;
+  inset: min(80px, 6vw);
+  padding: clamp(12px, 1.8vw, 28px);
+  border-radius: 36px;
+  background: #1f1f20;
+  box-shadow:
+    0 60px 120px rgb(0 0 0 / 0.7),
+    0 0 0 1px #2c2c2e,
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    inset 0 -2px 0 rgb(0 0 0 / 0.4);
+  transition: transform 0.45s var(--crt-ease);
+}
+.crt-tunnel {
+  /* Wall depth. The glass sits one depth plus a 6px floor in from the mouth. */
+  --d: min(36px, 3.4vw);
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #040404;
+  box-shadow:
+    0 0 0 1px #2e2e30,
+    0 -1px 0 1px rgb(255 255 255 / 0.05);
+}
+/* Shading over the walls: dark rim and the shadow the housing casts into the tunnel. */
+.crt-tunnel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px #000,
+    inset 0 14px 26px rgb(0 0 0 / 0.9);
+}
+.crt-walls {
+  position: absolute;
+  inset: 0;
+  transition:
+    --dx 0.45s var(--crt-ease),
+    --dy 0.45s var(--crt-ease);
+}
+/* Each wall joins a mouth corner to the matching (shifted) glass corner. Light from above: the bottom wall is
+   lit, the top one in shadow. */
+.crt-wall {
+  position: absolute;
+  inset: 0;
+}
+.crt-wall-t {
+  background: #0b0b0c;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--d) + var(--dx)) calc(var(--d) + var(--dy)), calc(var(--d) + var(--dx)) calc(var(--d) + var(--dy)));
+}
+.crt-wall-r {
+  background: #161617;
+  clip-path: polygon(100% 0, 100% 100%, calc(100% - var(--d) + var(--dx)) calc(100% - var(--d) + var(--dy)), calc(100% - var(--d) + var(--dx)) calc(var(--d) + var(--dy)));
+}
+.crt-wall-b {
+  background: #262628;
+  clip-path: polygon(0 100%, 100% 100%, calc(100% - var(--d) + var(--dx)) calc(100% - var(--d) + var(--dy)), calc(var(--d) + var(--dx)) calc(100% - var(--d) + var(--dy)));
+}
+.crt-wall-l {
+  background: #131314;
+  clip-path: polygon(0 0, 0 100%, calc(var(--d) + var(--dx)) calc(100% - var(--d) + var(--dy)), calc(var(--d) + var(--dx)) calc(var(--d) + var(--dy)));
+}
+.crt-glass {
+  position: absolute;
+  z-index: 1;
+  inset: calc(var(--d) + 6px);
+  transition: transform 0.45s var(--crt-ease);
+}
+/* Curved glass: three nested elliptical clips, so every edge bows outward. */
+.crt-clip-a,
+.crt-clip-b {
+  height: 100%;
+  overflow: hidden;
+}
+.crt-clip-a {
+  border-radius: 50% / 5.5%;
+}
+.crt-clip-b {
+  border-radius: 3.5% / 50%;
+}
+.crt-screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 6% / 9%;
+  background: radial-gradient(ellipse 70% 65% at 50% 46%, var(--glass-hi), var(--bg) 80%);
+  color: var(--fg);
+  text-shadow:
+    0 0 1px rgb(255 122 92 / 0.45),
+    0 0 9px var(--glow);
+}
+/* Containing block for anything position: fixed inside the page (skip link, reading progress, boot screen), so it
+   stays on the glass. */
+.crt-bend {
+  position: absolute;
+  inset: 0;
+  contain: layout paint;
+}
+.crt-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scroll-timeline: --screen y;
+  /* Keep focused and anchored elements clear of the sticky header and (on phones) the tab bar. */
+  scroll-padding-top: calc(var(--header-h) + 16px);
+  /* No scrollbar on the curved edge, as in the design; wheel, keys, touch and the footer's Back to top all work. */
+  scrollbar-width: none;
+}
+.crt-scroll::-webkit-scrollbar {
+  display: none;
+}
+/* Page column. The side padding keeps links away from the glass edge, where the bend moves the drawn text off
+   its click target. */
+.crt-page {
+  --page-px: clamp(10px, 3.5%, 56px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 0 var(--page-px) clamp(12px, 3%, 40px);
+}
+
+/* Overlays on the glass. Decoration only: aria-hidden, never hit-testable. */
+:is(.crt-sweep, .crt-grid, .crt-vignette, .crt-sheen, .crt-glare) {
+  position: absolute;
+  pointer-events: none;
+}
+.crt-sweep {
+  left: 0;
+  right: 0;
+  top: -12%;
+  height: 10%;
+  opacity: 0;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0), var(--glow) 70%, rgb(255 255 255 / 0.35) 96%, rgb(255 255 255 / 0));
+}
+/* Pixel grid: 1px dark lines every 3px. */
+.crt-grid {
+  inset: 0;
+  background-image: linear-gradient(to right, rgb(0 0 0 / 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.22) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+/* Softer than the design canvas's, so text near the edges keeps its contrast. */
+.crt-vignette {
+  inset: 0;
+  background: radial-gradient(ellipse 80% 76% at 50% 50%, rgb(0 0 0 / 0) 72%, rgb(0 0 0 / 0.3) 94%, rgb(0 0 0 / 0.6) 100%);
+}
+.crt-sheen {
+  left: 7%;
+  right: 7%;
+  top: 1.5%;
+  height: 22%;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0));
+}
+.crt-glare {
+  inset: 0;
+  background: radial-gradient(ellipse 34% 28% at var(--gx) var(--gy), rgb(255 255 255 / 0.09), rgb(255 255 255 / 0) 70%);
+  transition:
+    --gx 0.45s var(--crt-ease),
+    --gy 0.45s var(--crt-ease);
+}
+
+/* Below 768px: a thin bezel, no tunnel, no tilt, no bend. */
+@media (width < 48rem) {
+  .crt-scroll {
+    scroll-padding-bottom: calc(var(--tabbar-h) + 8px);
   }
-  to {
-    transform: translateY(100vh);
+  .crt-housing {
+    inset: 0;
+    padding: 5px;
+    border-radius: 0;
+    box-shadow: none;
+    background: #18181a;
+  }
+  .crt-tunnel {
+    --d: 0px;
+    border-radius: 16px;
+  }
+  .crt-tunnel::after,
+  .crt-walls {
+    display: none;
+  }
+  .crt-glass {
+    inset: 0;
+  }
+  .crt-clip-a,
+  .crt-clip-b {
+    border-radius: 0;
+  }
+  .crt-screen {
+    border-radius: 16px;
+  }
+  .crt-sheen {
+    display: none;
   }
 }
-@keyframes crt-flicker {
-  50% {
-    opacity: 0.94;
+
+/* ── Boot screen (home page, once per session) ───────────────────────── */
+
+@keyframes boot-on {
+  0% {
+    opacity: 0;
+    transform: scale(0.6, 0.004);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1, 0.004);
+  }
+  100% {
+    transform: none;
   }
 }
+@keyframes crt-sweep {
+  0% {
+    top: -12%;
+    opacity: 0.9;
+  }
+  100% {
+    top: 105%;
+    opacity: 0;
+  }
+}
+
+.boot {
+  display: none;
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 8%;
+  visibility: visible;
+}
+[data-boot] .boot {
+  display: flex;
+}
+[data-boot="on"] .boot-on {
+  animation: boot-on 1.1s var(--crt-ease) both;
+}
+/* Continue: the screen collapses to a line, a scan sweeps down, the page reveals in order (--rv per element). */
+[data-boot="go"] .boot {
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.15, 0.004);
+  transition:
+    transform 0.5s cubic-bezier(0.7, 0, 0.3, 1),
+    opacity 0.2s 0.4s;
+}
+[data-boot="go"] .crt-sweep {
+  animation: crt-sweep 1s 0.45s ease-out both;
+}
+[data-boot="on"] .crt-scroll {
+  overflow: hidden;
+}
+[data-boot="on"] :is(.crt-page, .fab) {
+  visibility: hidden;
+}
+[data-boot] .rv {
+  opacity: 0;
+  transform: translateY(22px);
+}
+[data-boot] .rv-down {
+  transform: translateY(-30px);
+}
+[data-boot="go"] .rv {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s ease var(--rv, 0s),
+    transform 0.9s var(--crt-ease) var(--rv, 0s);
+}
+
+/* ── Effects ──────────────────────────────────────────────────────────── */
+
 @keyframes blink {
   50% {
     opacity: 0;
@@ -427,138 +706,94 @@ body {
     transform: translateX(-50%);
   }
 }
-@keyframes glitch {
-  0% {
-    transform: translate(-2px) skew(-8deg);
-    text-shadow:
-      -2px 0 rgb(255 40 70 / 0.7),
-      2px 0 rgb(40 150 255 / 0.7);
-  }
-  20% {
-    clip-path: inset(0 0 45%);
-    transform: translate(3px) skew(6deg);
-    text-shadow:
-      -2px 0 rgb(255 40 70 / 0.7),
-      2px 0 rgb(40 150 255 / 0.7);
-  }
-  45% {
-    clip-path: inset(55% 0 0);
-    transform: translate(3px) skew(6deg);
-    text-shadow:
-      2px 0 rgb(255 40 70 / 0.7),
-      -2px 0 rgb(40 150 255 / 0.7);
-  }
-  70% {
-    clip-path: none;
-    transform: translate(1px) skew(-3deg);
-    text-shadow: none;
-  }
-  100% {
-    clip-path: none;
-    transform: none;
-    text-shadow: none;
-  }
-}
 
-/* Screen frame: a fixed overlay with the bezel, scanlines and a rolling light band. Below the sticky
-   chrome (z-20), so it can never sit over the header, the tab bar or the contact button. */
-.crt {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 15;
-  pointer-events: none;
-  overflow: hidden;
-  border-radius: 30px;
-  box-shadow:
-    inset 0 0 120px rgb(0 0 0 / 0.75),
-    inset 0 0 0 1px rgb(242 238 227 / 0.06),
-    0 0 0 60px #050505;
-}
-/* The bezel border only from 768px: on phones it wastes width. */
-@media (width >= 48rem) {
-  .crt {
-    border: 10px solid #050505;
-  }
-}
-.crt-scan {
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
-  animation: crt-flicker 0.12s steps(2) infinite;
-}
-.crt-roll {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 25vh;
-  background: linear-gradient(transparent, rgb(242 238 227 / 0.05) 50%, transparent);
-  animation: crt-roll 7s linear infinite;
-}
-
-/* Diagonal ribbon: a rotated accent strip with a marquee of the technologies. */
+/* Diagonal ribbon: a rotated inverse strip with a marquee of the technologies. */
 .ribbon-track {
   display: flex;
   width: max-content;
 }
-
-/* Session counter's blinking dot. */
-.blink {
+.blink,
+.cursor {
   display: inline-block;
 }
 
-/* The gate: effects on only with Effects on and no reduced-motion request. */
+/* Bend: from 768px while Effects are on. It isn't motion, so reduced motion keeps it. Off in WebKit
+   (data-bend="off", set by the layout's pre-paint script), which drew it blank and slow. */
+@media (width >= 48rem) {
+  :root:not([data-motion="off"], [data-bend="off"]) .crt-bend {
+    filter: url(#crt-bend);
+  }
+}
+
+/* Moving effects: only with Effects on and no reduced-motion request. */
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion="off"]) {
-    .crt {
-      display: block;
-    }
     .rgb {
-      text-shadow: var(--rgb-split);
-    }
-    .glitch:hover {
-      animation: glitch 0.36s steps(1);
+      text-shadow:
+        0 0 2px rgb(255 122 92 / 0.6),
+        0 0 18px var(--glow);
     }
     .ribbon-track {
       animation: marquee 45s linear infinite;
     }
-    .blink {
-      animation: blink 1.2s steps(1) infinite;
-    }
-    .roll > span {
-      transition: transform 0.45s var(--ease);
-    }
-    :is(a, button):hover > .roll > span {
-      transform: translateY(-100%);
+    :is(.blink, .cursor) {
+      animation: blink 1s steps(1) infinite;
     }
   }
 }
 
 /* Effects off: no entrances either. The reading progress stays: it follows the visitor's own scrolling. */
-[data-motion="off"] :is(.pop, .run-field, .flap, .word > span) {
+[data-motion="off"] :is(.run-field, .flap) {
   animation: none !important;
 }
 
 /* ── Contact button ───────────────────────────────────────────────────── */
 
 /*
- * Three round links fan out on a quarter arc (radius 96px) around the trigger's centre: Email above,
- * LinkedIn upper-left, GitHub left. Each item sets --x/--y. Open state comes from React ("open"), never :hover.
+ * Round phosphor trigger at the glass's bottom right. Three round links fan out on a quarter arc (radius 96px)
+ * around its centre: Email above, LinkedIn upper-left, GitHub left. Each item sets --x/--y. Open state comes from
+ * React ("open"), never :hover.
  */
+.fab {
+  font-family: var(--font-term);
+}
+.fab-trigger,
+.fab-link {
+  border: 2px solid var(--fg);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.3s var(--crt-ease);
+}
+.fab-trigger:is(:hover, :focus-visible),
+.fab.open .fab-trigger,
+.fab-link:is(:hover, :focus-visible) {
+  background: var(--fg);
+  color: var(--bg);
+  text-shadow: none;
+  outline: none;
+}
+.fab.open .fab-trigger {
+  transform: rotate(-10deg);
+}
 .fab-item {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 48px;
-  height: 48px;
-  margin: -24px 0 0 -24px;
+  width: 50px;
+  height: 50px;
+  margin: -25px 0 0 -25px;
   opacity: 0;
   transform: scale(0.5);
   /* Hidden once folded away, so closed links can't be seen, tapped or read out. */
   visibility: hidden;
   transition:
-    opacity 0.15s var(--ease),
-    transform 0.25s var(--ease),
-    visibility 0s linear 0.25s;
+    opacity 0.2s var(--ease),
+    transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    visibility 0s linear 0.4s;
 }
 .fab.open .fab-item {
   opacity: 1;
@@ -572,8 +807,8 @@ body {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 168px;
-  height: 168px;
+  width: 176px;
+  height: 176px;
   border-top-left-radius: 100%;
   pointer-events: none;
 }
@@ -583,12 +818,12 @@ body {
 .fab.open .fab-bridge::after {
   content: "";
   position: absolute;
-  right: 28px;
-  bottom: 28px;
+  right: 31px;
+  bottom: 31px;
   width: 96px;
   height: 96px;
-  border-top: 1px dashed var(--accent-line);
-  border-left: 1px dashed var(--accent-line);
+  border-top: 2px dashed var(--accent-line);
+  border-left: 2px dashed var(--accent-line);
   border-top-left-radius: 100%;
   pointer-events: none;
 }
@@ -596,17 +831,25 @@ body {
 .fab-label {
   position: absolute;
   white-space: nowrap;
+  padding: 5px 12px 3px;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 20px;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: none;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.15s var(--ease);
 }
 .fab-label[data-side="top"] {
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%);
 }
 .fab-label[data-side="left"] {
-  right: calc(100% + 8px);
+  right: calc(100% + 10px);
   top: 50%;
   transform: translateY(-50%);
 }
@@ -618,8 +861,8 @@ body {
 
 .react-flow {
   --xy-background-color: transparent;
-  --xy-edge-stroke: rgb(242 238 227 / 0.25);
-  --xy-edge-stroke-selected: var(--accent);
+  --xy-edge-stroke: rgb(255 122 92 / 0.35);
+  --xy-edge-stroke-selected: var(--fg);
   --xy-edge-label-background-color: var(--bg);
   --xy-edge-label-color: var(--muted);
   --xy-handle-background-color: var(--muted);
@@ -651,7 +894,6 @@ body {
   fill: var(--bg);
 }
 
-
 /* ── Preferences ──────────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
@@ -664,33 +906,48 @@ body {
   }
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .chrome {
-    background: var(--surface-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+@media (prefers-contrast: more) {
+  :root {
+    --muted: #ee7a62;
+    --soft: #ff8f73;
+    --border: rgb(255 122 92 / 0.6);
+    --border-strong: rgb(255 122 92 / 0.85);
   }
-  .crt-roll {
+  /* No grid, glow or vignette when the visitor wants maximum contrast. */
+  .crt-grid,
+  .crt-vignette,
+  .crt-glare {
     display: none;
+  }
+  .crt-screen,
+  .rgb {
+    text-shadow: none !important;
   }
 }
 
-@media (prefers-contrast: more) {
-  :root {
-    --muted: #c9c4b8;
-    --soft: #e4e0d5;
-    --border: rgb(242 238 227 / 0.6);
-    --border-strong: rgb(242 238 227 / 0.75);
+/* Print the page, not the monitor. */
+@media print {
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: #fff;
   }
-  .chrome {
-    background: var(--surface-solid);
+  :is(.crt-root, .crt-housing, .crt-tunnel, .crt-glass, .crt-clip-a, .crt-clip-b, .crt-screen, .crt-bend, .crt-scroll) {
+    position: static;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+    border-radius: 0;
+    transform: none !important;
+    filter: none !important;
+    contain: none;
+    background: none;
+    box-shadow: none;
+    color: #000;
+    text-shadow: none;
   }
-  /* No scanlines or colour fringes when the visitor wants maximum contrast. */
-  .crt-scan,
-  .crt-roll {
-    display: none;
-  }
-  .rgb {
-    text-shadow: none !important;
+  :is(.crt-walls, .crt-sweep, .crt-grid, .crt-vignette, .crt-sheen, .crt-glare, .fab, .boot) {
+    display: none !important;
   }
 }
