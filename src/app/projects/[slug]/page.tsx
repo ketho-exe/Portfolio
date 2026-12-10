@@ -36,7 +36,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
   const words = Object.values(project.caseStudy).flat().join(" ").split(" ").filter(Boolean).length;
   const long = words > LONG_ARTICLE_WORDS;
   const ask = (
-    <ButtonLink href="/contact/" variant="secondary" className="min-h-11 px-4 text-sm">
+    <ButtonLink href="/contact/" variant="secondary" className="min-h-11 px-4 text-xl">
       Ask me about this
     </ButtonLink>
   );

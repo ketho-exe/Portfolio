@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { makeFixtures } from "./fixtures/make-fixtures";
 
 // Real documents, read in the browser. Fixtures are rendered by the browser at test time.

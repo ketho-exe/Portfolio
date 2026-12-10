@@ -16,8 +16,8 @@ export function useMotionOn() {
 }
 
 /**
- * The one Effects control: off removes the CRT layer, the RGB split, the glitch, the marquee, the blinking dot and
- * the entrances. Shown in the header (desktop) and the footer HUD; both copies share one state.
+ * The one Effects control: off removes the glass bend, the tilt, the boot screen, the glow pulse, the marquee, the
+ * blinking cursor and the entrances. The monitor frame stays: it's the layout. Shown in the header (desktop) and the footer HUD; both copies share one state.
  */
 export function MotionSwitch({ className = "" }: { className?: string }) {
   const on = useMotionOn();
@@ -39,11 +39,11 @@ export function MotionSwitch({ className = "" }: { className?: string }) {
       type="button"
       aria-pressed={on}
       onClick={toggle}
-      className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-control border border-border-strong px-4 font-mono text-[13px] tracking-[-0.02em] text-soft uppercase transition-colors hover:border-fg hover:text-fg ${className}`}
+      className={`inv inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 border-2 border-border-strong px-3 font-term text-xl leading-none text-soft uppercase ${className}`}
     >
       Effects
       {/* The state is aria-pressed; the bracket is its visible echo, so it stays out of the accessible name. */}
-      <span aria-hidden="true" className={on ? "text-accent" : "text-muted"}>
+      <span aria-hidden="true" className={on ? "text-fg" : "text-muted"}>
         [{on ? "on" : "off"}]
       </span>
     </button>

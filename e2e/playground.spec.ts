@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, screenTop, test, type Page } from "./test";
 
 async function runToEnd(page: Page) {
   await page.getByRole("button", { name: /^Run/ }).click();
@@ -115,10 +115,10 @@ test("tabs support arrow keys", async ({ page, isMobile }) => {
   await expect(page.getByRole("tab", { name: "Steps" })).toHaveAttribute("aria-selected", "true");
 });
 
-test("on a phone, swiping over the graph scrolls the page", async ({ page, isMobile }) => {
+test("on a phone, swiping over the graph scrolls the page (inside the glass)", async ({ page, isMobile }) => {
   test.skip(!isMobile, "touch journey");
   const pane = page.locator(".react-flow__pane");
-  await page.evaluate(() => scrollBy(0, document.querySelector(".react-flow")!.getBoundingClientRect().top - 120));
+  await page.evaluate(() => document.getElementById("screen")!.scrollBy(0, document.querySelector(".react-flow")!.getBoundingClientRect().top - 120));
   const box = (await pane.boundingBox())!;
   const x = Math.round(box.x + 20);
   const y = Math.round(box.y + box.height / 2);
@@ -128,9 +128,9 @@ test("on a phone, swiping over the graph scrolls the page", async ({ page, isMob
   const cdp = await page.context().newCDPSession(page);
   const touch = (type: "touchStart" | "touchMove" | "touchEnd", ty?: number) =>
     cdp.send("Input.dispatchTouchEvent", { type, touchPoints: ty === undefined ? [] : [{ x, y: ty }] });
-  const before = await page.evaluate(() => scrollY);
+  const before = await screenTop(page);
   await touch("touchStart", y);
   for (let ty = y - 10; ty >= y - 300; ty -= 10) await touch("touchMove", ty);
   await touch("touchEnd");
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 150);
+  await expect.poll(() => screenTop(page)).toBeGreaterThan(before + 150);
 });
