@@ -36,9 +36,9 @@ npm run dev      # http://localhost:3000
 
 ```text
 src/
-  app/          routes: /, /projects, /projects/[slug], /playground, /about, /contact
+  app/          routes: /, /projects, /projects/[slug], /services, /services/websites, /services/automation, /playground, /writing, /about, /contact
   components/   shared UI (ui.tsx), header/footer/tab bar, contact button, project index
-  content/      site.ts (identity, contact), projects.ts (case studies), skills.ts, experience.ts
+  content/      site.ts (identity, contact), projects.ts (case studies), services.ts (freelance services, enquiry emails), skills.ts, experience.ts
   features/playground/
     engine/     workflow schema, graph validation, executor (pure TS, tested)
     adapters/   integrations: simulated (finance, helpdesk) or on-device (document reading, field rules)
@@ -73,7 +73,7 @@ Host requirements for the playground's file intake:
 - Professional case studies are anonymised: no screenshots or code.
 - Playground file intake: up to 10 MB, the first 5 PDF pages (3 for OCR), English OCR only. Field extraction is rule-based, not AI.
 - After changing `generateStaticParams`, restart `npm run dev`, or new slugs 404 in dev.
-- No contact form yet (a static export has no server; this needs a small serverless endpoint later).
+- No contact form (a static export has no server). Enquiries are `mailto:` links with each service's subject and questions pre-filled (`enquiryHref()` in `src/content/services.ts`).
 
 ## Known issue: Windows builds
 

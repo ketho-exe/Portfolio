@@ -55,10 +55,10 @@ test("main navigation reaches every section", async ({ page, isMobile }) => {
   const nav = page.getByRole("navigation", { name: isMobile ? "Sections" : "Main" });
   for (const [label, path, heading] of [
     ["Work", "/projects/", /built/i],
+    ["Services", "/services/", /busywork/i],
     ["Playground", "/playground/", /automation playground/i],
-    // Six tabs don't fit at 320px, so phones reach the Blog from the home page (tested below).
-    ...(isMobile ? [] : ([["Blog", "/writing/", /^Blog$/]] as const)),
-    ["About", "/about/", /./],
+    // Six tabs don't fit at 320px, so phones reach the Blog and About from the home page and footer (tested below).
+    ...(isMobile ? [] : ([["Blog", "/writing/", /^Blog$/], ["About", "/about/", /./]] as const)),
     ["Contact", "/contact/", /./],
   ] as const) {
     await nav.getByRole("link", { name: label, exact: true }).click();
@@ -68,6 +68,19 @@ test("main navigation reaches every section", async ({ page, isMobile }) => {
   }
   await page.getByRole("link", { name: /home/ }).click();
   await expect(page).toHaveURL("/");
+});
+
+test("the header nav never overlaps the home link", async ({ page }) => {
+  for (const width of [768, 900, 1023, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/services/");
+    const gap = await page.evaluate(() => {
+      const nav = document.querySelector('nav[aria-label="Main"] ul')!.getBoundingClientRect();
+      const home = document.querySelector('header a[href="/"]')!.getBoundingClientRect();
+      return nav.left - home.right;
+    });
+    expect(gap, `at ${width}px`).toBeGreaterThan(8);
+  }
 });
 
 test("from 768px the header nav shows; below it the tab bar does", async ({ page }) => {
