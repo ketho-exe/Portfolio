@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, screenTop, test, type Page } from "./test";
 import { articleRoutes, routes } from "./routes";
 
 const PRODUCTION_ORIGIN = "https://www.sklejny.dev";
@@ -37,13 +37,13 @@ test.describe("every page", () => {
   }
 });
 
-test("at 320px the full name fits in the header and the Effects switch is in the footer HUD", async ({ page }) => {
+test("at 320px the home link fits in the header and the Effects switch is in the footer HUD", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
-  const name = page.getByRole("link", { name: /home/ }).locator("span", { hasText: /^Szymon Klejny$/ });
-  await expect(name).toBeVisible();
-  expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-  // The header copy shows from 1024px; below that the footer HUD has the only one.
+  const home = page.getByRole("banner").getByRole("link", { name: /home/ });
+  await expect(home).toBeVisible();
+  expect(await home.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  // The header copy shows from 1280px; below that the footer HUD has the only one.
   await expect(page.getByRole("banner").getByRole("button", { name: "Effects" })).toBeHidden();
   await expect(page.getByRole("contentinfo").getByRole("button", { name: "Effects" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
@@ -145,7 +145,8 @@ test("articles are BlogPostings by the shared Person, without an article-specifi
     expect(post.publisher).toEqual({ "@id": PERSON_ID });
     expect(post.isPartOf).toEqual({ "@id": WEBSITE_ID });
     expect(post).not.toHaveProperty("image");
-    expect(post.headline).toBe(await page.locator("h1").innerText());
+    // textContent: display type is uppercased in CSS only.
+    expect(post.headline).toBe((await page.locator("h1").textContent())?.trim());
   }
 });
 
@@ -172,7 +173,7 @@ test("an article's breadcrumb leads back to the Blog", async ({ page }) => {
   await expect(page).toHaveURL("/writing/");
 });
 
-// The footer link used to target the sticky header, which only moved the page ~92px.
+// The footer link used to target the sticky header, which only moved the page ~92px. The page scrolls in the glass.
 for (const route of ["/", "/about/", articleRoutes[0]]) {
   test(`Back to top on ${route} returns to scroll position 0 by mouse and keyboard`, async ({ page }) => {
     await page.goto(route);
@@ -184,15 +185,15 @@ for (const route of ["/", "/about/", articleRoutes[0]]) {
     const link = page.getByRole("contentinfo").getByRole("link", { name: /Back to top/ });
     await expect(link).toHaveAttribute("href", "#top");
     for (const via of ["mouse", "keyboard"] as const) {
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+      await page.evaluate(() => document.getElementById("screen")!.scrollTo(0, 1e6));
+      await expect.poll(() => screenTop(page)).toBeGreaterThan(300);
       if (via === "mouse") {
         await link.click();
       } else {
         await link.focus();
         await page.keyboard.press("Enter");
       }
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+      await expect.poll(() => screenTop(page)).toBe(0);
     }
   });
 }
@@ -203,7 +204,7 @@ test("after Back to top, the skip link still moves focus to the main content", a
   const back = page.getByRole("contentinfo").getByRole("link", { name: /Back to top/ });
   await back.focus();
   await page.keyboard.press("Enter");
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(() => screenTop(page)).toBe(0);
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();
@@ -236,17 +237,11 @@ test("the article is readable at 320px and its links are crawlable without JavaS
   }
 });
 
-test("only the home hero and closing call to action have an accent word; only the hero has entrances", async ({ page }) => {
+test("only the home page's closing call to action has an accent word", async ({ page }) => {
   for (const route of routes) {
     await page.goto(route);
-    const accentWords = page.locator(":is(h1, h2, h3) em");
-    await expect(accentWords).toHaveCount(route === "/" ? 2 : 0);
-    if (route === "/") {
-      await expect(page.locator("#hero-title em")).toHaveText("busywork.");
-      await expect(page.locator("#cta-title em")).toHaveText("spreadsheets?");
-    }
-    const heroPops = page.locator('section[aria-labelledby="hero-title"] .pop');
-    expect(await page.locator(".pop").count()).toBe(await heroPops.count());
+    await expect(page.locator(":is(h1, h2, h3) em")).toHaveCount(route === "/" ? 1 : 0);
+    if (route === "/") await expect(page.locator("#cta-title em")).toHaveText("spreadsheets?");
   }
 });
 
@@ -302,7 +297,7 @@ test("the home highlights sit under one visually hidden heading", async ({ page 
   await expect(highlights.getByText("≤ 30 minutes")).toBeVisible();
 });
 
-test("the home hero shows a real run of the invoice workflow, labelled as a sample", async ({ page }) => {
+test("the home playground panel shows a real run of the invoice workflow, labelled as a sample", async ({ page }) => {
   await page.goto("/");
   const run = page.getByRole("figure", { name: /Invoice extraction/ });
   await expect(run).toContainText("brightline-inv-20431.pdf");
@@ -318,7 +313,7 @@ test("ids on the About page are unique", async ({ page }) => {
   expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
 });
 
-test("the Effects switch turns every effect off, keeps both copies in step and remembers it", async ({ page, isMobile }) => {
+test("the Effects switch turns the bend and moving effects off, keeps both copies in step and remembers it", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const html = page.locator("html");
@@ -326,58 +321,96 @@ test("the Effects switch turns every effect off, keeps both copies in step and r
   const header = page.getByRole("banner").getByRole("button", { name: "Effects" });
   const effects = () =>
     page.evaluate(() => ({
-      crt: getComputedStyle(document.querySelector(".crt")!).display,
-      rgb: getComputedStyle(document.querySelector("#hero-title .rgb")!).textShadow,
+      bend: getComputedStyle(document.querySelector(".crt-bend")!).filter,
+      glow: getComputedStyle(document.querySelector("#hero-title")!).textShadow,
       ribbon: getComputedStyle(document.querySelector(".ribbon-track")!).animationName,
-      blink: document.querySelector(".blink") ? getComputedStyle(document.querySelector(".blink")!).animationName : "none",
+      cursor: getComputedStyle(document.querySelector(".cursor")!).animationName,
     }));
 
   await expect(footer).toHaveAttribute("aria-pressed", "true");
   await expect(footer).toContainText("[on]");
   const on = await effects();
-  expect(on.crt).toBe("block");
-  expect(on.rgb).not.toBe("none");
+  // The bend is desktop-only (from 768px).
+  expect(on.bend).toBe(isMobile ? "none" : 'url("#crt-bend")');
   expect(on.ribbon).toBe("marquee");
+  expect(on.cursor).toBe("blink");
 
   await footer.click();
   await expect(footer).toHaveAttribute("aria-pressed", "false");
   await expect(footer).toContainText("[off]");
   if (!isMobile) await expect(header).toHaveAttribute("aria-pressed", "false");
   await expect(html).toHaveAttribute("data-motion", "off");
-  expect(await effects()).toEqual({ crt: "none", rgb: "none", ribbon: "none", blink: "none" });
+  await expect(html).toHaveAttribute("data-tilt", "off");
+  const off = await effects();
+  expect(off).toMatchObject({ bend: "none", ribbon: "none", cursor: "none" });
+  // The headline keeps the screen's glow but loses its stronger pulse.
+  expect(off.glow).not.toBe(on.glow);
 
   await page.reload();
   await expect(html).toHaveAttribute("data-motion", "off");
   await expect(footer).toHaveAttribute("aria-pressed", "false");
 });
 
-test("reduced motion turns the effects off even with the Effects switch on", async ({ page }) => {
+test("reduced motion stops the tilt and moving effects; the static bend stays", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.getByRole("contentinfo").getByRole("button", { name: "Effects" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("html")).toHaveAttribute("data-tilt", "off");
   const fx = await page.evaluate(() => ({
-    crt: getComputedStyle(document.querySelector(".crt")!).display,
-    rgb: getComputedStyle(document.querySelector("#hero-title .rgb")!).textShadow,
-    word: getComputedStyle(document.querySelector(".word > span")!).animationName,
+    bend: getComputedStyle(document.querySelector(".crt-bend")!).filter,
+    ribbon: getComputedStyle(document.querySelector(".ribbon-track")!).animationName,
+    housing: getComputedStyle(document.querySelector(".crt-housing")!).transform,
   }));
-  expect(fx).toEqual({ crt: "none", rgb: "none", word: "none" });
+  expect(fx).toEqual({ bend: isMobile ? "none" : 'url("#crt-bend")', ribbon: "none", housing: "none" });
 });
 
-test("the screen frame never covers the header, tab bar or contact button", async ({ page }) => {
-  await page.goto("/");
-  const z = await page.evaluate(() => {
-    const zi = (el: Element | null) => (el ? Number(getComputedStyle(el).zIndex) : NaN);
-    const crt = document.querySelector(".crt")!;
-    return {
-      pointer: getComputedStyle(crt).pointerEvents,
-      hidden: crt.getAttribute("aria-hidden"),
-      crt: zi(crt),
-      chrome: [zi(document.querySelector("header")), zi(document.querySelector('nav[aria-label="Sections"]')), zi(document.querySelector(".fab"))],
-    };
-  });
-  expect(z.pointer).toBe("none");
-  expect(z.hidden).toBe("true");
-  for (const c of z.chrome) expect(c).toBeGreaterThan(z.crt);
+test("the mouse tilts the screen on desktop; touch screens never tilt", async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/about/");
+  const housing = () => page.evaluate(() => document.querySelector<HTMLElement>(".crt-housing")!.style.transform);
+  await page.mouse.move(40, 40);
+  await page.mouse.move(60, 50);
+  if (isMobile) {
+    await expect(page.locator("html")).toHaveAttribute("data-tilt", "off");
+    expect(await housing()).toBe("");
+  } else {
+    await expect.poll(housing).toMatch(/rotateX\(.+\) rotateY\(-.+\)/);
+  }
+});
+
+test("the glass overlays never take clicks: the header link and contact button are hit where they're drawn", async ({ page, isMobile }) => {
+  await page.goto("/about/");
+  const overlays = await page.evaluate(() =>
+    [...document.querySelectorAll(".crt-sweep, .crt-grid, .crt-vignette, .crt-sheen, .crt-glare")].map((el) => ({
+      pointer: getComputedStyle(el).pointerEvents,
+      hidden: el.getAttribute("aria-hidden"),
+    })),
+  );
+  expect(overlays).toHaveLength(5);
+  for (const o of overlays) expect(o).toEqual({ pointer: "none", hidden: "true" });
+  const hit = async (selector: string) => {
+    const box = (await page.locator(selector).first().boundingBox())!;
+    return page.evaluate(
+      ([x, y, sel]) => !!document.elementFromPoint(x, y)?.closest(sel),
+      [box.x + box.width / 2, box.y + box.height / 2, selector] as const,
+    );
+  };
+  expect(await hit('header a[href="/"]')).toBe(true);
+  if (!isMobile) expect(await hit(".fab-trigger")).toBe(true);
+});
+
+test("keyboard scrolling and route changes move the glass, not the window", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard journey");
+  await page.goto("/about/");
+  await page.locator("body").click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => screenTop(page)).toBeGreaterThan(200);
+  await page.keyboard.press("End");
+  await expect.poll(() => screenTop(page)).toBeGreaterThan(600);
+  await page.getByRole("contentinfo").getByRole("link", { name: "Work", exact: true }).click();
+  await expect(page).toHaveURL("/projects/");
+  await expect.poll(() => screenTop(page)).toBe(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 test("the contact button opens email, LinkedIn and GitHub links", async ({ page, isMobile }) => {
