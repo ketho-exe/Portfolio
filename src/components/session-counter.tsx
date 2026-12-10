@@ -37,7 +37,7 @@ export function SessionCounter({ className = "" }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`items-center gap-2 font-mono text-[13px] tracking-[-0.02em] whitespace-nowrap text-muted uppercase tabular-nums ${className}`}
+      className={`items-center gap-2 font-term text-xl leading-none whitespace-nowrap text-muted uppercase tabular-nums ${className}`}
     >
       <span className="blink text-accent">●</span>
       Session {formatSession(seconds)}

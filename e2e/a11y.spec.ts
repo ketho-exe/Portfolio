@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { routes } from "./routes";
 
 // WCAG 2.2 A/AA rules. The site has one (dark) theme. Run on both layouts: phones get a different

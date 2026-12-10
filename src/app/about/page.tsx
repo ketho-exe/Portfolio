@@ -213,6 +213,9 @@ export default function AboutPage() {
             <Link href="/contact/" className={buttonClass("primary")}>
               Get in touch
             </Link>
+            <Link href="/services/" className={buttonClass("secondary")}>
+              Services
+            </Link>
             <Link href="/projects/" className={buttonClass("ghost")}>
               See the work
             </Link>

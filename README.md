@@ -29,24 +29,25 @@ npm run dev      # http://localhost:3000
 | `npm run check` | Lint + typecheck + tests + build (run before committing) |
 | `npm run e2e` | Playwright journeys + axe accessibility checks against `out/` (build first; uses installed Edge locally) |
 | `npm run check:all` | `check` + `e2e` |
+| `node scripts/make-bend-map.mjs` | Redraws `public/crt/bend-map.png`, the displacement map that bends the CRT glass |
 | `node scripts/make-brand-images.mjs` | Redraws the favicon, apple icon and share image from the built site (run after `npm run build`, then build again) |
 
 ## Structure
 
 ```text
 src/
-  app/          routes: /, /projects, /projects/[slug], /playground, /about, /contact
+  app/          routes: /, /projects, /projects/[slug], /services, /services/websites, /services/automation, /playground, /writing, /about, /contact
   components/   shared UI (ui.tsx), header/footer/tab bar, contact button, project index
-  content/      site.ts (identity, contact), projects.ts (case studies), skills.ts, experience.ts
+  content/      site.ts (identity, contact), projects.ts (case studies), services.ts (freelance services, enquiry emails), skills.ts, experience.ts
   features/playground/
     engine/     workflow schema, graph validation, executor (pure TS, tested)
     adapters/   integrations: simulated (finance, helpdesk) or on-device (document reading, field rules)
     intake/     file checks, PDF/OCR reading, .eml parsing, CSV export (runs in the browser)
     workflows/  workflow definitions + sample inputs (expected outcomes tested)
     ui/         React Flow graph, replay, inspector
-e2e/            Playwright specs (pages, navigation, motion switch, playground, file intake, axe); fixtures/ builds synthetic test files
+e2e/            Playwright specs (pages, navigation, CRT frame and boot screen, playground, file intake, axe); test.ts is the shared fixture; fixtures/ builds synthetic test files
 scripts/        serve-out.mjs (static server for e2e), copy-vendor.mjs (pre-dev/build), fix-segment-files.mjs (postbuild, see below),
-                make-brand-images.mjs (favicon, apple icon, share image)
+                make-brand-images.mjs (favicon, apple icon, share image), make-bend-map.mjs (CRT glass bend map)
 ```
 
 ## Content
@@ -72,7 +73,7 @@ Host requirements for the playground's file intake:
 - Professional case studies are anonymised: no screenshots or code.
 - Playground file intake: up to 10 MB, the first 5 PDF pages (3 for OCR), English OCR only. Field extraction is rule-based, not AI.
 - After changing `generateStaticParams`, restart `npm run dev`, or new slugs 404 in dev.
-- No contact form yet (a static export has no server; this needs a small serverless endpoint later).
+- No contact form (a static export has no server). Enquiries are `mailto:` links with each service's subject and questions pre-filled (`enquiryHref()` in `src/content/services.ts`).
 
 ## Known issue: Windows builds
 

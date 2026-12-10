@@ -7,25 +7,39 @@ import { Icon, type IconName } from "./icons";
 
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(href);
 
-/** Desktop navigation (768px and up). */
+/** The header's path readout, "// ~/WORK". Decoration: the page's h1 already says where you are. */
+export function PathLabel({ className = "" }: { className?: string }) {
+  const pathname = usePathname();
+  const item = nav.find(({ href }) => isActive(pathname, href));
+  return (
+    <span aria-hidden="true" className={className}>
+      {"// ~/"}
+      {item ? item.label : pathname === "/" ? "Home" : "404"}
+    </span>
+  );
+}
+
+/**
+ * Links that leave the header between 768 and 1024px, where six don't fit beside the home link (D-039). They're the
+ * ones the phone tab bar leaves out too; the footer always has them.
+ */
+const wideOnly = new Set<string>(["Blog", "About"]);
+
+/** Desktop navigation (768px and up): VT323 links, inverse video on hover and focus. */
 export function NavLinks() {
   const pathname = usePathname();
   return (
     <ul className="flex items-center gap-0.5">
       {nav.map(({ href, label }) => {
         const active = isActive(pathname, href);
-        // Contact stands out as the header's one clear call to action.
-        const contact = href === "/contact/";
         return (
-          <li key={href}>
+          <li key={href} className={wideOnly.has(label) ? "max-lg:hidden" : undefined}>
             <Link
               href={href}
               // The playground bundle (React Flow, Zod) is large; don't prefetch it from every page.
               prefetch={href === "/playground/" ? false : undefined}
               aria-current={active ? "page" : undefined}
-              className={`bracket glitch inline-flex min-h-10 items-center px-2 transition-colors lg:px-2.5 ${
-                contact || active ? "text-fg" : "text-soft hover:text-fg"
-              }`}
+              className={`bracket inline-flex min-h-10 items-center px-1.5 text-[22px] lg:px-2.5 ${active ? "text-fg" : "text-soft"}`}
             >
               {label}
             </Link>
@@ -36,12 +50,12 @@ export function NavLinks() {
   );
 }
 
-// Six tabs don't fit at 320px, so Blog stays out of the tab bar; phones reach it from the home page
-// and the footer.
+// Six tabs don't fit at 320px, so Blog and About stay out of the tab bar; phones reach them from the home page
+// and the footer. Services takes About's place (D-039): it's where a prospect from an outreach email goes next.
 const tabIcons: Partial<Record<(typeof nav)[number]["label"], IconName>> = {
   Work: "work",
+  Services: "bolt",
   Playground: "play",
-  About: "about",
   Contact: "contact",
 };
 const tabs: { href: string; label: string; icon: IconName }[] = [
@@ -52,11 +66,11 @@ const tabs: { href: string; label: string; icon: IconName }[] = [
   }),
 ];
 
-/** Phone navigation (below 768px): a floating tab bar. */
+/** Phone navigation (below 768px): a tab bar on the glass. The current tab is inverse. */
 export function TabLinks() {
   const pathname = usePathname();
   return (
-    <ul className="chrome flex gap-0.5 rounded-card p-1.5 min-[360px]:[&_a]:min-w-15">
+    <ul className="chrome flex gap-0.5 p-1 min-[360px]:[&_a]:min-w-15">
       {tabs.map(({ href, label, icon }) => {
         const active = href === "/" ? pathname === "/" : isActive(pathname, href);
         return (
@@ -65,11 +79,11 @@ export function TabLinks() {
               href={href}
               prefetch={href === "/playground/" ? false : undefined}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-1 rounded-panel text-xs font-medium ${
-                active ? "bg-surface-hover text-fg [&_svg]:text-accent" : "text-muted"
+              className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-1 font-term text-base leading-none uppercase ${
+                active ? "bg-fg text-bg [text-shadow:none]" : "text-soft"
               }`}
             >
-              <Icon name={icon} size={18} strokeWidth={1.5} />
+              <Icon name={icon} size={18} strokeWidth={1.75} />
               {label}
             </Link>
           </li>

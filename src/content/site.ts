@@ -8,6 +8,10 @@ export type SiteConfig = {
   firstName: string;
   role: string;
   tagline: string;
+  /** Short positioning line for the home page and boot screen (D-038). */
+  headline: string;
+  /** One-line invitation under the headline. */
+  pitch: string;
   description: string;
   email: string | null;
   linkedin: string | null;
@@ -22,6 +26,9 @@ export const site: SiteConfig = {
   firstName: "Szymon",
   role: "Software Developer & Automation Specialist",
   tagline: "Web development · Software solutions · Business automation · Integrations",
+  // From the owner's approved CRT redesign (D-038).
+  headline: "AI-first automation developer",
+  pitch: "Tell me the boring part of your week. I'll make it run itself.",
   description:
     "Szymon Klejny is a software developer building business applications, workflow automation and integrations with Next.js, TypeScript, Supabase, Zapier and Glide.",
   email: "sklejny@gmail.com",
@@ -34,6 +41,8 @@ export const site: SiteConfig = {
 
 export const nav = [
   { href: "/projects/", label: "Work" },
+  // Freelance services (D-039). Outreach links point at /services/websites/ and /services/automation/ directly.
+  { href: "/services/", label: "Services" },
   { href: "/playground/", label: "Playground" },
   // Labelled Blog; the URL stays /writing/ so existing links, canonicals and the sitemap keep working.
   { href: "/writing/", label: "Blog" },
